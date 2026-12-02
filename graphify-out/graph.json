@@ -27,7 +27,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "cli_fluxipc_cli",
-      "community": 17,
+      "community": 16,
       "norm_label": "fluxipc_cli.c"
     },
     {
@@ -37,7 +37,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "cli_fluxipc_cli_print_help",
-      "community": 17,
+      "community": 16,
       "norm_label": "print_help()"
     },
     {
@@ -47,7 +47,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "cli_fluxipc_cli_print_list_entry",
-      "community": 17,
+      "community": 16,
       "norm_label": "print_list_entry()"
     },
     {
@@ -57,7 +57,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "cli_fluxipc_cli_cmd_list",
-      "community": 17,
+      "community": 16,
       "norm_label": "cmd_list()"
     },
     {
@@ -67,7 +67,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "cli_fluxipc_cli_cmd_call",
-      "community": 17,
+      "community": 16,
       "norm_label": "cmd_call()"
     },
     {
@@ -77,7 +77,7 @@
       "source_location": "L101",
       "_origin": "ast",
       "id": "cli_fluxipc_cli_main",
-      "community": 17,
+      "community": 16,
       "norm_label": "main()"
     },
     {
@@ -166,7 +166,7 @@
       "label": "uninstall_fluxipc()",
       "file_type": "code",
       "source_file": "packaging/install.sh",
-      "source_location": "L43",
+      "source_location": "L37",
       "metadata": {
         "language": "bash",
         "kind": "bash_function"
@@ -257,10 +257,20 @@
       "norm_label": "conn_respond()"
     },
     {
+      "label": "peer_allowed()",
+      "file_type": "code",
+      "source_file": "src/fluxipc_conn.c",
+      "source_location": "L105",
+      "_origin": "ast",
+      "id": "src_fluxipc_conn_peer_allowed",
+      "community": 8,
+      "norm_label": "peer_allowed()"
+    },
+    {
       "label": "accept_unix()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L98",
+      "source_location": "L117",
       "_origin": "ast",
       "id": "src_fluxipc_conn_accept_unix",
       "community": 8,
@@ -270,7 +280,7 @@
       "label": "fluxipc_ctx_t",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L98",
+      "source_location": "L117",
       "_origin": "ast",
       "id": "src_fluxipc_conn_c_fluxipc_ctx_t",
       "community": 8,
@@ -280,7 +290,7 @@
       "label": "conn_write()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L110",
+      "source_location": "L130",
       "_origin": "ast",
       "id": "src_fluxipc_conn_conn_write",
       "community": 8,
@@ -290,7 +300,7 @@
       "label": "conn_read()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L128",
+      "source_location": "L148",
       "_origin": "ast",
       "id": "src_fluxipc_conn_conn_read",
       "community": 8,
@@ -300,7 +310,7 @@
       "label": "conn_idle_wait_ms()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L163",
+      "source_location": "L183",
       "_origin": "ast",
       "id": "src_fluxipc_conn_conn_idle_wait_ms",
       "community": 8,
@@ -310,7 +320,7 @@
       "label": "conn_sweep_idle()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L181",
+      "source_location": "L201",
       "_origin": "ast",
       "id": "src_fluxipc_conn_conn_sweep_idle",
       "community": 8,
@@ -320,7 +330,7 @@
       "label": "conn_effective_wait_ms()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L198",
+      "source_location": "L218",
       "_origin": "ast",
       "id": "src_fluxipc_conn_conn_effective_wait_ms",
       "community": 8,
@@ -330,7 +340,7 @@
       "label": "conn_poll()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L213",
+      "source_location": "L233",
       "_origin": "ast",
       "id": "src_fluxipc_conn_conn_poll",
       "community": 8,
@@ -340,7 +350,7 @@
       "label": "fluxipc_ut_conn()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L279",
+      "source_location": "L299",
       "_origin": "ast",
       "id": "src_fluxipc_conn_fluxipc_ut_conn",
       "community": 8,
@@ -350,7 +360,7 @@
       "label": "fluxipc_ut_conn_alloc()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L285",
+      "source_location": "L305",
       "_origin": "ast",
       "id": "src_fluxipc_conn_fluxipc_ut_conn_alloc",
       "community": 8,
@@ -360,7 +370,7 @@
       "label": "fluxipc_ut_conn_read()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L291",
+      "source_location": "L311",
       "_origin": "ast",
       "id": "src_fluxipc_conn_fluxipc_ut_conn_read",
       "community": 8,
@@ -370,11 +380,21 @@
       "label": "fluxipc_ut_conn_write()",
       "file_type": "code",
       "source_file": "src/fluxipc_conn.c",
-      "source_location": "L296",
+      "source_location": "L316",
       "_origin": "ast",
       "id": "src_fluxipc_conn_fluxipc_ut_conn_write",
       "community": 8,
       "norm_label": "fluxipc_ut_conn_write()"
+    },
+    {
+      "label": "fluxipc_ut_peer_allowed()",
+      "file_type": "code",
+      "source_file": "src/fluxipc_conn.c",
+      "source_location": "L321",
+      "_origin": "ast",
+      "id": "src_fluxipc_conn_fluxipc_ut_peer_allowed",
+      "community": 8,
+      "norm_label": "fluxipc_ut_peer_allowed()"
     },
     {
       "label": "fluxipc_core.c",
@@ -393,7 +413,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "src_fluxipc_core_valid_prog_name",
-      "community": 20,
+      "community": 16,
       "norm_label": "valid_prog_name()"
     },
     {
@@ -863,7 +883,7 @@
       "source_location": "L607",
       "_origin": "ast",
       "id": "src_fluxipc_core_fluxipc_list_endpoints",
-      "community": 20,
+      "community": 16,
       "norm_label": "fluxipc_list_endpoints()"
     },
     {
@@ -873,7 +893,7 @@
       "source_location": "L607",
       "_origin": "ast",
       "id": "fluxipc_list_cb",
-      "community": 20,
+      "community": 16,
       "norm_label": "fluxipc_list_cb"
     },
     {
@@ -893,7 +913,7 @@
       "source_location": "L663",
       "_origin": "ast",
       "id": "src_fluxipc_core_fluxipc_usage",
-      "community": 2,
+      "community": 0,
       "norm_label": "fluxipc_usage()"
     },
     {
@@ -1290,7 +1310,7 @@
       "label": "fluxipc_interactive_init()",
       "file_type": "code",
       "source_file": "src/fluxipc_interactive.c",
-      "source_location": "L1327",
+      "source_location": "L1329",
       "_origin": "ast",
       "id": "src_fluxipc_interactive_fluxipc_interactive_init",
       "community": 2,
@@ -1307,10 +1327,40 @@
       "norm_label": "fluxipc_sock.c"
     },
     {
+      "label": "call_timeout_ms()",
+      "file_type": "code",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L36",
+      "_origin": "ast",
+      "id": "src_fluxipc_sock_call_timeout_ms",
+      "community": 17,
+      "norm_label": "call_timeout_ms()"
+    },
+    {
+      "label": "apply_client_timeouts()",
+      "file_type": "code",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L46",
+      "_origin": "ast",
+      "id": "src_fluxipc_sock_apply_client_timeouts",
+      "community": 17,
+      "norm_label": "apply_client_timeouts()"
+    },
+    {
+      "label": "norm_timeout()",
+      "file_type": "code",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L56",
+      "_origin": "ast",
+      "id": "src_fluxipc_sock_norm_timeout",
+      "community": 17,
+      "norm_label": "norm_timeout()"
+    },
+    {
       "label": "set_nonblocking()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L27",
+      "source_location": "L61",
       "_origin": "ast",
       "id": "src_fluxipc_sock_set_nonblocking",
       "community": 17,
@@ -1320,7 +1370,7 @@
       "label": "sock_server_create()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L36",
+      "source_location": "L70",
       "_origin": "ast",
       "id": "src_fluxipc_sock_sock_server_create",
       "community": 17,
@@ -1330,7 +1380,7 @@
       "label": "fluxipc_ctx_t",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L36",
+      "source_location": "L70",
       "_origin": "ast",
       "id": "src_fluxipc_sock_c_fluxipc_ctx_t",
       "community": 17,
@@ -1340,7 +1390,7 @@
       "label": "sock_server_close()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L85",
+      "source_location": "L119",
       "_origin": "ast",
       "id": "src_fluxipc_sock_sock_server_close",
       "community": 20,
@@ -1350,7 +1400,7 @@
       "label": "send_unix_response()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L93",
+      "source_location": "L127",
       "_origin": "ast",
       "id": "src_fluxipc_sock_send_unix_response",
       "community": 17,
@@ -1360,7 +1410,7 @@
       "label": "fluxipc_conn_t",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L93",
+      "source_location": "L127",
       "_origin": "ast",
       "id": "src_fluxipc_sock_c_fluxipc_conn_t",
       "community": 17,
@@ -1370,7 +1420,7 @@
       "label": "sock_conn_process()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L112",
+      "source_location": "L146",
       "_origin": "ast",
       "id": "src_fluxipc_sock_sock_conn_process",
       "community": 17,
@@ -1380,7 +1430,7 @@
       "label": "send_iov_all()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L171",
+      "source_location": "L205",
       "_origin": "ast",
       "id": "src_fluxipc_sock_send_iov_all",
       "community": 17,
@@ -1390,7 +1440,7 @@
       "label": "recv_all()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L195",
+      "source_location": "L229",
       "_origin": "ast",
       "id": "src_fluxipc_sock_recv_all",
       "community": 17,
@@ -1400,7 +1450,7 @@
       "label": "client_send_request()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L207",
+      "source_location": "L241",
       "_origin": "ast",
       "id": "src_fluxipc_sock_client_send_request",
       "community": 17,
@@ -1410,7 +1460,7 @@
       "label": "client_connect()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L249",
+      "source_location": "L283",
       "_origin": "ast",
       "id": "src_fluxipc_sock_client_connect",
       "community": 17,
@@ -1420,7 +1470,7 @@
       "label": "fluxipc_call()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L270",
+      "source_location": "L306",
       "_origin": "ast",
       "id": "src_fluxipc_sock_fluxipc_call",
       "community": 17,
@@ -1430,7 +1480,7 @@
       "label": "sock_call_alloc()",
       "file_type": "code",
       "source_file": "src/fluxipc_sock.c",
-      "source_location": "L303",
+      "source_location": "L342",
       "_origin": "ast",
       "id": "src_fluxipc_sock_sock_call_alloc",
       "community": 17,
@@ -1583,7 +1633,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "bench_bench",
-      "community": 17,
+      "community": 1,
       "norm_label": "bench.c"
     },
     {
@@ -1593,7 +1643,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "bench_bench_server_path",
-      "community": 17,
+      "community": 1,
       "norm_label": "server_path()"
     },
     {
@@ -1603,7 +1653,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "bench_bench_start_server",
-      "community": 17,
+      "community": 1,
       "norm_label": "start_server()"
     },
     {
@@ -1613,7 +1663,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "tests_bench_bench_c_pid_t",
-      "community": 17,
+      "community": 1,
       "norm_label": "pid_t"
     },
     {
@@ -1623,7 +1673,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "bench_bench_stop_server",
-      "community": 17,
+      "community": 1,
       "norm_label": "stop_server()"
     },
     {
@@ -1633,7 +1683,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "bench_bench_shutdown_server",
-      "community": 17,
+      "community": 1,
       "norm_label": "shutdown_server()"
     },
     {
@@ -1643,7 +1693,7 @@
       "source_location": "L103",
       "_origin": "ast",
       "id": "bench_bench_rss_kb",
-      "community": 17,
+      "community": 1,
       "norm_label": "rss_kb()"
     },
     {
@@ -1653,7 +1703,7 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "bench_bench_now_ns",
-      "community": 17,
+      "community": 1,
       "norm_label": "now_ns()"
     },
     {
@@ -1663,7 +1713,7 @@
       "source_location": "L125",
       "_origin": "ast",
       "id": "bench_bench_ipc_once",
-      "community": 17,
+      "community": 1,
       "norm_label": "ipc_once()"
     },
     {
@@ -1673,7 +1723,7 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "bench_bench_ipc_math_once",
-      "community": 17,
+      "community": 1,
       "norm_label": "ipc_math_once()"
     },
     {
@@ -1683,7 +1733,7 @@
       "source_location": "L145",
       "_origin": "ast",
       "id": "bench_bench_cmp_double",
-      "community": 17,
+      "community": 1,
       "norm_label": "cmp_double()"
     },
     {
@@ -1693,7 +1743,7 @@
       "source_location": "L152",
       "_origin": "ast",
       "id": "bench_bench_pct",
-      "community": 17,
+      "community": 1,
       "norm_label": "pct()"
     },
     {
@@ -1703,7 +1753,7 @@
       "source_location": "L161",
       "_origin": "ast",
       "id": "bench_bench_finish",
-      "community": 17,
+      "community": 1,
       "norm_label": "finish()"
     },
     {
@@ -1713,7 +1763,7 @@
       "source_location": "L161",
       "_origin": "ast",
       "id": "result_t",
-      "community": 17,
+      "community": 1,
       "norm_label": "result_t"
     },
     {
@@ -1723,7 +1773,7 @@
       "source_location": "L180",
       "_origin": "ast",
       "id": "bench_bench_print_result",
-      "community": 17,
+      "community": 1,
       "norm_label": "print_result()"
     },
     {
@@ -1733,7 +1783,7 @@
       "source_location": "L190",
       "_origin": "ast",
       "id": "bench_bench_bench_seq",
-      "community": 17,
+      "community": 1,
       "norm_label": "bench_seq()"
     },
     {
@@ -1743,7 +1793,7 @@
       "source_location": "L221",
       "_origin": "ast",
       "id": "bench_bench_thread_fn",
-      "community": 17,
+      "community": 1,
       "norm_label": "thread_fn()"
     },
     {
@@ -1753,7 +1803,7 @@
       "source_location": "L233",
       "_origin": "ast",
       "id": "bench_bench_bench_parallel",
-      "community": 17,
+      "community": 1,
       "norm_label": "bench_parallel()"
     },
     {
@@ -1763,7 +1813,7 @@
       "source_location": "L282",
       "_origin": "ast",
       "id": "bench_bench_env_long",
-      "community": 17,
+      "community": 1,
       "norm_label": "env_long()"
     },
     {
@@ -1773,7 +1823,7 @@
       "source_location": "L291",
       "_origin": "ast",
       "id": "bench_bench_main",
-      "community": 17,
+      "community": 1,
       "norm_label": "main()"
     },
     {
@@ -2023,7 +2073,7 @@
       "source_location": "L348",
       "_origin": "ast",
       "id": "tests_example_server_sig_handler",
-      "community": 20,
+      "community": 5,
       "norm_label": "sig_handler()"
     },
     {
@@ -2203,7 +2253,7 @@
       "source_location": "L230",
       "_origin": "ast",
       "id": "integration_main_worker_fn",
-      "community": 17,
+      "community": 16,
       "norm_label": "worker_fn()"
     },
     {
@@ -2291,6 +2341,20 @@
       "id": "home_leo_workspace_fluxipc_tests_tools_coverage_sh__entry",
       "community": 36,
       "norm_label": "coverage.sh script"
+    },
+    {
+      "label": "PATH",
+      "file_type": "code",
+      "source_file": "tests/tools/coverage.sh",
+      "source_location": "L24",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "tools_coverage_path",
+      "community": 36,
+      "norm_label": "path"
     },
     {
       "label": "env.sh",
@@ -2717,10 +2781,30 @@
       "norm_label": "test_poll_no_descriptors()"
     },
     {
+      "label": "test_peer_allowed_disabled_by_default()",
+      "file_type": "code",
+      "source_file": "tests/unit/test_conn.c",
+      "source_location": "L314",
+      "_origin": "ast",
+      "id": "unit_test_conn_test_peer_allowed_disabled_by_default",
+      "community": 8,
+      "norm_label": "test_peer_allowed_disabled_by_default()"
+    },
+    {
+      "label": "test_peer_allowed_same_uid()",
+      "file_type": "code",
+      "source_file": "tests/unit/test_conn.c",
+      "source_location": "L326",
+      "_origin": "ast",
+      "id": "unit_test_conn_test_peer_allowed_same_uid",
+      "community": 8,
+      "norm_label": "test_peer_allowed_same_uid()"
+    },
+    {
       "label": "ut_conn()",
       "file_type": "code",
       "source_file": "tests/unit/test_conn.c",
-      "source_location": "L312",
+      "source_location": "L340",
       "_origin": "ast",
       "id": "unit_test_conn_ut_conn",
       "community": 8,
@@ -2743,7 +2827,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "unit_test_core_core_setup",
-      "community": 20,
+      "community": 0,
       "norm_label": "core_setup()"
     },
     {
@@ -2753,7 +2837,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "unit_test_core_core_teardown",
-      "community": 20,
+      "community": 0,
       "norm_label": "core_teardown()"
     },
     {
@@ -2873,7 +2957,7 @@
       "source_location": "L139",
       "_origin": "ast",
       "id": "unit_test_core_stop_after_delay",
-      "community": 20,
+      "community": 0,
       "norm_label": "stop_after_delay()"
     },
     {
@@ -2923,7 +3007,7 @@
       "source_location": "L206",
       "_origin": "ast",
       "id": "unit_test_core_poll_thread",
-      "community": 20,
+      "community": 0,
       "norm_label": "poll_thread()"
     },
     {
@@ -3123,7 +3207,7 @@
       "source_location": "L778",
       "_origin": "ast",
       "id": "unit_test_core_test_usage",
-      "community": 2,
+      "community": 0,
       "norm_label": "test_usage()"
     },
     {
@@ -3133,7 +3217,7 @@
       "source_location": "L794",
       "_origin": "ast",
       "id": "unit_test_core_test_usage_no_ctx",
-      "community": 2,
+      "community": 0,
       "norm_label": "test_usage_no_ctx()"
     },
     {
@@ -3143,7 +3227,7 @@
       "source_location": "L804",
       "_origin": "ast",
       "id": "unit_test_core_test_usage_zero_leaves",
-      "community": 2,
+      "community": 0,
       "norm_label": "test_usage_zero_leaves()"
     },
     {
@@ -3163,7 +3247,7 @@
       "source_location": "L828",
       "_origin": "ast",
       "id": "unit_test_core_test_list_endpoints_errors",
-      "community": 20,
+      "community": 16,
       "norm_label": "test_list_endpoints_errors()"
     },
     {
@@ -3747,10 +3831,20 @@
       "norm_label": "test_dispatch_shell_args()"
     },
     {
-      "label": "test_load_all_endpoints_scan()",
+      "label": "test_dispatch_shell_max_tokens()",
       "file_type": "code",
       "source_file": "tests/unit/test_interactive.c",
       "source_location": "L1001",
+      "_origin": "ast",
+      "id": "unit_test_interactive_test_dispatch_shell_max_tokens",
+      "community": 2,
+      "norm_label": "test_dispatch_shell_max_tokens()"
+    },
+    {
+      "label": "test_load_all_endpoints_scan()",
+      "file_type": "code",
+      "source_file": "tests/unit/test_interactive.c",
+      "source_location": "L1019",
       "_origin": "ast",
       "id": "unit_test_interactive_test_load_all_endpoints_scan",
       "community": 2,
@@ -3760,7 +3854,7 @@
       "label": "ut_interactive()",
       "file_type": "code",
       "source_file": "tests/unit/test_interactive.c",
-      "source_location": "L1024",
+      "source_location": "L1042",
       "_origin": "ast",
       "id": "unit_test_interactive_ut_interactive",
       "community": 3,
@@ -3953,7 +4047,7 @@
       "source_location": "L200",
       "_origin": "ast",
       "id": "unit_test_sock_test_call_alloc",
-      "community": 0,
+      "community": 17,
       "norm_label": "test_call_alloc()"
     },
     {
@@ -4023,7 +4117,7 @@
       "source_location": "L331",
       "_origin": "ast",
       "id": "unit_test_sock_test_call_alloc_null_out",
-      "community": 0,
+      "community": 17,
       "norm_label": "test_call_alloc_null_out()"
     },
     {
@@ -4050,7 +4144,7 @@
       "label": "fake_sock_path()",
       "file_type": "code",
       "source_file": "tests/unit/test_sock.c",
-      "source_location": "L390",
+      "source_location": "L393",
       "_origin": "ast",
       "id": "unit_test_sock_fake_sock_path",
       "community": 17,
@@ -4060,7 +4154,7 @@
       "label": "test_client_bad_magic()",
       "file_type": "code",
       "source_file": "tests/unit/test_sock.c",
-      "source_location": "L395",
+      "source_location": "L398",
       "_origin": "ast",
       "id": "unit_test_sock_test_client_bad_magic",
       "community": 17,
@@ -4070,7 +4164,7 @@
       "label": "test_call_alloc_bad_magic()",
       "file_type": "code",
       "source_file": "tests/unit/test_sock.c",
-      "source_location": "L412",
+      "source_location": "L415",
       "_origin": "ast",
       "id": "unit_test_sock_test_call_alloc_bad_magic",
       "community": 17,
@@ -4080,7 +4174,7 @@
       "label": "test_client_truncated_body()",
       "file_type": "code",
       "source_file": "tests/unit/test_sock.c",
-      "source_location": "L429",
+      "source_location": "L432",
       "_origin": "ast",
       "id": "unit_test_sock_test_client_truncated_body",
       "community": 17,
@@ -4090,17 +4184,37 @@
       "label": "test_call_alloc_truncated_body()",
       "file_type": "code",
       "source_file": "tests/unit/test_sock.c",
-      "source_location": "L447",
+      "source_location": "L450",
       "_origin": "ast",
       "id": "unit_test_sock_test_call_alloc_truncated_body",
       "community": 17,
       "norm_label": "test_call_alloc_truncated_body()"
     },
     {
+      "label": "test_client_oversized_response()",
+      "file_type": "code",
+      "source_file": "tests/unit/test_sock.c",
+      "source_location": "L467",
+      "_origin": "ast",
+      "id": "unit_test_sock_test_client_oversized_response",
+      "community": 17,
+      "norm_label": "test_client_oversized_response()"
+    },
+    {
+      "label": "test_call_alloc_oversized_response()",
+      "file_type": "code",
+      "source_file": "tests/unit/test_sock.c",
+      "source_location": "L485",
+      "_origin": "ast",
+      "id": "unit_test_sock_test_call_alloc_oversized_response",
+      "community": 17,
+      "norm_label": "test_call_alloc_oversized_response()"
+    },
+    {
       "label": "test_client_null_path_and_len()",
       "file_type": "code",
       "source_file": "tests/unit/test_sock.c",
-      "source_location": "L464",
+      "source_location": "L503",
       "_origin": "ast",
       "id": "unit_test_sock_test_client_null_path_and_len",
       "community": 17,
@@ -4110,7 +4224,7 @@
       "label": "test_server_create_bind_failure()",
       "file_type": "code",
       "source_file": "tests/unit/test_sock.c",
-      "source_location": "L480",
+      "source_location": "L519",
       "_origin": "ast",
       "id": "unit_test_sock_test_server_create_bind_failure",
       "community": 2,
@@ -4120,7 +4234,7 @@
       "label": "ut_sock()",
       "file_type": "code",
       "source_file": "tests/unit/test_sock.c",
-      "source_location": "L506",
+      "source_location": "L545",
       "_origin": "ast",
       "id": "unit_test_sock_ut_sock",
       "community": 3,
@@ -4303,7 +4417,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_unit_ut_common_c_unit_ut_common",
-      "community": 20,
+      "community": 17,
       "norm_label": "ut_common.c"
     },
     {
@@ -4343,7 +4457,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "unit_ut_common_ut_server_name",
-      "community": 2,
+      "community": 20,
       "norm_label": "ut_server_name()"
     },
     {
@@ -4363,7 +4477,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "unit_ut_common_pump_fn",
-      "community": 20,
+      "community": 17,
       "norm_label": "pump_fn()"
     },
     {
@@ -4443,7 +4557,7 @@
       "source_location": "L150",
       "_origin": "ast",
       "id": "unit_ut_common_ut_ipc_echo",
-      "community": 20,
+      "community": 17,
       "norm_label": "ut_ipc_echo()"
     },
     {
@@ -4590,7 +4704,7 @@
       "label": "graphify",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L121",
+      "source_location": "L122",
       "_origin": "ast",
       "id": "claude_graphify",
       "community": 13,
@@ -4870,7 +4984,7 @@
       "label": "Registration styles",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L133",
+      "source_location": "L135",
       "_origin": "ast",
       "id": "readme_registration_styles",
       "community": 7,
@@ -4880,7 +4994,7 @@
       "label": "Runtime mutation",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L160",
+      "source_location": "L162",
       "_origin": "ast",
       "id": "readme_runtime_mutation",
       "community": 7,
@@ -4890,7 +5004,7 @@
       "label": "Threading / Scheduling",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L175",
+      "source_location": "L177",
       "_origin": "ast",
       "id": "readme_threading_scheduling",
       "community": 7,
@@ -4900,7 +5014,7 @@
       "label": "Client API",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L205",
+      "source_location": "L207",
       "_origin": "ast",
       "id": "readme_client_api",
       "community": 7,
@@ -4910,7 +5024,7 @@
       "label": "CLI",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L235",
+      "source_location": "L239",
       "_origin": "ast",
       "id": "readme_cli",
       "community": 7,
@@ -4920,7 +5034,7 @@
       "label": "Testing & Quality",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L247",
+      "source_location": "L251",
       "_origin": "ast",
       "id": "readme_testing_quality",
       "community": 7,
@@ -4930,7 +5044,7 @@
       "label": "File Locations",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L264",
+      "source_location": "L268",
       "_origin": "ast",
       "id": "readme_file_locations",
       "community": 7,
@@ -4940,7 +5054,7 @@
       "label": "Source Layout",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L276",
+      "source_location": "L280",
       "_origin": "ast",
       "id": "readme_source_layout",
       "community": 7,
@@ -4950,7 +5064,7 @@
       "label": "Design Notes",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L297",
+      "source_location": "L301",
       "_origin": "ast",
       "id": "readme_design_notes",
       "community": 7,
@@ -4960,7 +5074,7 @@
       "label": "Roadmap",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L310",
+      "source_location": "L317",
       "_origin": "ast",
       "id": "readme_roadmap",
       "community": 7,
@@ -5060,7 +5174,7 @@
       "label": "\u6ce8\u518c\u65b9\u5f0f",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L127",
+      "source_location": "L128",
       "_origin": "ast",
       "id": "readme_zh_cn_\u6ce8\u518c\u65b9\u5f0f",
       "community": 7,
@@ -5070,7 +5184,7 @@
       "label": "\u8fd0\u884c\u65f6\u589e\u5220",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L154",
+      "source_location": "L155",
       "_origin": "ast",
       "id": "readme_zh_cn_\u8fd0\u884c\u65f6\u589e\u5220",
       "community": 7,
@@ -5080,7 +5194,7 @@
       "label": "\u7ebf\u7a0b / \u8c03\u5ea6",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L167",
+      "source_location": "L168",
       "_origin": "ast",
       "id": "readme_zh_cn_\u7ebf\u7a0b_\u8c03\u5ea6",
       "community": 7,
@@ -5090,7 +5204,7 @@
       "label": "\u5ba2\u6237\u7aef API",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L196",
+      "source_location": "L197",
       "_origin": "ast",
       "id": "readme_zh_cn_\u5ba2\u6237\u7aef_api",
       "community": 7,
@@ -5100,7 +5214,7 @@
       "label": "CLI",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L225",
+      "source_location": "L228",
       "_origin": "ast",
       "id": "readme_zh_cn_cli",
       "community": 7,
@@ -5110,7 +5224,7 @@
       "label": "\u6d4b\u8bd5\u4e0e\u8d28\u91cf",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L237",
+      "source_location": "L240",
       "_origin": "ast",
       "id": "readme_zh_cn_\u6d4b\u8bd5\u4e0e\u8d28\u91cf",
       "community": 7,
@@ -5120,7 +5234,7 @@
       "label": "\u6587\u4ef6\u4f4d\u7f6e",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L254",
+      "source_location": "L257",
       "_origin": "ast",
       "id": "readme_zh_cn_\u6587\u4ef6\u4f4d\u7f6e",
       "community": 7,
@@ -5130,7 +5244,7 @@
       "label": "\u6e90\u7801\u7ed3\u6784",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L266",
+      "source_location": "L269",
       "_origin": "ast",
       "id": "readme_zh_cn_\u6e90\u7801\u7ed3\u6784",
       "community": 7,
@@ -5140,7 +5254,7 @@
       "label": "\u8bbe\u8ba1\u8bf4\u660e",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L287",
+      "source_location": "L290",
       "_origin": "ast",
       "id": "readme_zh_cn_\u8bbe\u8ba1\u8bf4\u660e",
       "community": 7,
@@ -5150,7 +5264,7 @@
       "label": "\u8def\u7ebf\u56fe",
       "file_type": "document",
       "source_file": "README.zh-CN.md",
-      "source_location": "L295",
+      "source_location": "L300",
       "_origin": "ast",
       "id": "readme_zh_cn_\u8def\u7ebf\u56fe",
       "community": 7,
@@ -6149,11 +6263,31 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/fluxipc_conn.c",
+      "source_location": "L321",
+      "weight": 1.0,
+      "source": "src_fluxipc_conn",
+      "target": "src_fluxipc_conn_fluxipc_ut_peer_allowed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_conn.c",
       "source_location": "L33",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "src_fluxipc_conn",
       "target": "src_fluxipc_conn_now_ms"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_conn.c",
+      "source_location": "L105",
+      "weight": 1.0,
+      "source": "src_fluxipc_conn",
+      "target": "src_fluxipc_conn_peer_allowed",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -6662,6 +6796,28 @@
       "target": "src_fluxipc_conn_conn_respond"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_conn.c",
+      "source_location": "L123",
+      "weight": 1.0,
+      "source": "src_fluxipc_conn_accept_unix",
+      "target": "src_fluxipc_conn_peer_allowed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_conn.c",
+      "source_location": "L323",
+      "weight": 1.0,
+      "source": "src_fluxipc_conn_fluxipc_ut_peer_allowed",
+      "target": "src_fluxipc_conn_peer_allowed",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src/fluxipc_conn.c",
@@ -7111,6 +7267,28 @@
       "weight": 1.0,
       "source": "unit_test_conn_test_write_to_closed_peer",
       "target": "src_fluxipc_conn_fluxipc_ut_conn_write"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/unit/test_conn.c",
+      "source_location": "L322",
+      "weight": 1.0,
+      "source": "unit_test_conn_test_peer_allowed_disabled_by_default",
+      "target": "src_fluxipc_conn_fluxipc_ut_peer_allowed"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/unit/test_conn.c",
+      "source_location": "L334",
+      "weight": 1.0,
+      "source": "unit_test_conn_test_peer_allowed_same_uid",
+      "target": "src_fluxipc_conn_fluxipc_ut_peer_allowed"
     },
     {
       "relation": "contains",
@@ -12371,6 +12549,37 @@
       "target": "src_fluxipc_interactive_dispatch"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/unit/test_interactive.c",
+      "source_location": "L1014",
+      "weight": 1.0,
+      "source": "unit_test_interactive_test_dispatch_shell_max_tokens",
+      "target": "src_fluxipc_interactive_dispatch"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L46",
+      "weight": 1.0,
+      "source": "src_fluxipc_sock",
+      "target": "src_fluxipc_sock_apply_client_timeouts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L36",
+      "weight": 1.0,
+      "source": "src_fluxipc_sock",
+      "target": "src_fluxipc_sock_call_timeout_ms",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/fluxipc_sock.c",
@@ -12399,6 +12608,16 @@
       "confidence_score": 1.0,
       "source": "src_fluxipc_sock",
       "target": "src_fluxipc_sock_fluxipc_call"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L56",
+      "weight": 1.0,
+      "source": "src_fluxipc_sock",
+      "target": "src_fluxipc_sock_norm_timeout",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -12479,6 +12698,50 @@
       "confidence_score": 1.0,
       "source": "src_fluxipc_sock",
       "target": "src_fluxipc_sock_sock_server_create"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "src_fluxipc_sock_apply_client_timeouts",
+      "target": "src_fluxipc_sock_call_timeout_ms",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L294",
+      "weight": 1.0,
+      "source": "src_fluxipc_sock_client_connect",
+      "target": "src_fluxipc_sock_apply_client_timeouts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L314",
+      "weight": 1.0,
+      "source": "src_fluxipc_sock_fluxipc_call",
+      "target": "src_fluxipc_sock_norm_timeout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/fluxipc_sock.c",
+      "source_location": "L352",
+      "weight": 1.0,
+      "source": "src_fluxipc_sock_sock_call_alloc",
+      "target": "src_fluxipc_sock_norm_timeout",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -12882,6 +13145,17 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/unit/test_sock.c",
+      "source_location": "L479",
+      "weight": 1.0,
+      "source": "unit_test_sock_test_client_oversized_response",
+      "target": "src_fluxipc_sock_fluxipc_call"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/unit/test_sock.c",
       "source_location": "L153",
       "weight": 1.0,
       "source": "unit_test_sock_test_client_roundtrip",
@@ -12940,6 +13214,17 @@
       "source_location": "L313",
       "weight": 1.0,
       "source": "unit_test_sock_test_call_alloc_null_out",
+      "target": "src_fluxipc_sock_sock_call_alloc"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/unit/test_sock.c",
+      "source_location": "L496",
+      "weight": 1.0,
+      "source": "unit_test_sock_test_call_alloc_oversized_response",
       "target": "src_fluxipc_sock_sock_call_alloc"
     },
     {
@@ -15137,6 +15422,16 @@
       "target": "home_leo_workspace_fluxipc_tests_tools_coverage_sh__entry"
     },
     {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/tools/coverage.sh",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "tools_coverage",
+      "target": "tools_coverage_path",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/tools/env.sh",
@@ -15585,6 +15880,26 @@
       "confidence_score": 1.0,
       "source": "unit_test_conn",
       "target": "unit_test_conn_test_idle_timeout"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_conn.c",
+      "source_location": "L314",
+      "weight": 1.0,
+      "source": "unit_test_conn",
+      "target": "unit_test_conn_test_peer_allowed_disabled_by_default",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_conn.c",
+      "source_location": "L326",
+      "weight": 1.0,
+      "source": "unit_test_conn",
+      "target": "unit_test_conn_test_peer_allowed_same_uid",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -17055,6 +17370,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/unit/test_interactive.c",
+      "source_location": "L1001",
+      "weight": 1.0,
+      "source": "unit_test_interactive",
+      "target": "unit_test_interactive_test_dispatch_shell_max_tokens",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_interactive.c",
       "source_location": "L156",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -17746,6 +18071,28 @@
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
+      "source_file": "tests/unit/test_interactive.c",
+      "source_location": "L1013",
+      "weight": 1.0,
+      "source": "unit_test_interactive_test_dispatch_shell_max_tokens",
+      "target": "unit_ut_common_ut_capture_begin"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/unit/test_interactive.c",
+      "source_location": "L1015",
+      "weight": 1.0,
+      "source": "unit_test_interactive_test_dispatch_shell_max_tokens",
+      "target": "unit_ut_common_ut_capture_end"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
       "source_file": "tests/unit/ut_main.c",
       "source_location": "L41",
       "weight": 1.0,
@@ -17917,6 +18264,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/unit/test_sock.c",
+      "source_location": "L485",
+      "weight": 1.0,
+      "source": "unit_test_sock",
+      "target": "unit_test_sock_test_call_alloc_oversized_response",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_sock.c",
       "source_location": "L421",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -17962,6 +18319,16 @@
       "confidence_score": 1.0,
       "source": "unit_test_sock",
       "target": "unit_test_sock_test_client_null_path_and_len"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_sock.c",
+      "source_location": "L467",
+      "weight": 1.0,
+      "source": "unit_test_sock",
+      "target": "unit_test_sock_test_client_oversized_response",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -18493,6 +18860,17 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/unit/test_sock.c",
+      "source_location": "L490",
+      "weight": 1.0,
+      "source": "unit_test_sock_test_call_alloc_oversized_response",
+      "target": "unit_test_sock_fake_sock_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_sock.c",
       "source_location": "L426",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -18509,6 +18887,17 @@
       "confidence_score": 1.0,
       "source": "unit_test_sock_test_client_bad_magic",
       "target": "unit_test_sock_fake_sock_path"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_sock.c",
+      "source_location": "L472",
+      "weight": 1.0,
+      "source": "unit_test_sock_test_client_oversized_response",
+      "target": "unit_test_sock_fake_sock_path",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -20250,5 +20639,5 @@
       "source_file": "FluxIPC_CSDN.md"
     }
   ],
-  "built_at_commit": "12da7bbbd45bc21e8d25ef865c7e501d7dbb5d61"
+  "built_at_commit": "5e2aa7b369903baed2f68c0192d0aea707846aa5"
 }

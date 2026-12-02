@@ -1188,7 +1188,9 @@ static void dispatch(const char *line)
     char buf[4096];
     snprintf(buf, sizeof(buf), "%s", line);
 
-    char *tokens[MAX_TOK];
+    /* MAX_TOK + 1: the NULL terminator is written at index ntok, which
+     * reaches MAX_TOK when the line is fully tokenized. */
+    char *tokens[MAX_TOK + 1];
     int ntok = 0;
     char *p = strtok(buf, " \t");
     while (p && ntok < MAX_TOK) { tokens[ntok++] = p; p = strtok(NULL, " \t"); }

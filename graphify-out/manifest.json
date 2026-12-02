@@ -15,19 +15,19 @@
     "semantic_hash": ""
   },
   "include/fluxipc.h": {
-    "mtime": 1792651365.463434,
-    "ast_hash": "f20850fd0255e3dffc84c465a99fcb75",
+    "mtime": 1796206447.6692665,
+    "ast_hash": "1b5ad78f5391624f827bbf0002cac90f",
     "semantic_hash": ""
   },
   "include/fluxipc_internal.h": {
-    "mtime": 1792643064.9508712,
-    "ast_hash": "233f9ed59ea3acba171ecd4bdc2f5b01",
+    "mtime": 1796206378.7505465,
+    "ast_hash": "f4d653f3bf02f1ec073cdb8d1e6742fa",
     "semantic_hash": ""
   },
   "packaging/install.sh": {
-    "mtime": 1781765797.7943523,
-    "ast_hash": "ac77bfc19235cef2293a1e458fd51812",
-    "semantic_hash": "ac77bfc19235cef2293a1e458fd51812"
+    "mtime": 1796206545.697879,
+    "ast_hash": "b7c4f6ab264ca74560c4ae4488072a11",
+    "semantic_hash": ""
   },
   "src/fluxipc_core.c": {
     "mtime": 1792651365.4651847,
@@ -35,13 +35,13 @@
     "semantic_hash": ""
   },
   "src/fluxipc_interactive.c": {
-    "mtime": 1792643143.7192042,
-    "ast_hash": "ec15fe7c26f547b79132bae853d048bd",
+    "mtime": 1796206364.024596,
+    "ast_hash": "01e6c16cecb9ef4553c39dedd1a5bb90",
     "semantic_hash": ""
   },
   "src/fluxipc_sock.c": {
-    "mtime": 1792643641.8987143,
-    "ast_hash": "bb05cefaf39b8dd2a71ba851bb8e0af3",
+    "mtime": 1796206416.7715642,
+    "ast_hash": "21da3ec7ad028679a1182396a56a06f0",
     "semantic_hash": ""
   },
   "src/fluxipc_tree.c": {
@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1792643419.6759384,
-    "ast_hash": "bf18eb95532b6a2eebef53d7fa5b46fe",
+    "mtime": 1796206611.5645099,
+    "ast_hash": "5e745f0bd5aa59b1ce860e0b6b4f297d",
     "semantic_hash": ""
   },
   "CODEBASE_INDEX.md": {
@@ -70,8 +70,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1792643583.6671596,
-    "ast_hash": "27bd23986d15ce5f45b3e8296cee59d1",
+    "mtime": 1796206600.521543,
+    "ast_hash": "5a862551ad7e2b75c575a28bfbe9a96e",
     "semantic_hash": ""
   },
   ".vscode/c_cpp_properties.json": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "src/fluxipc_conn.c": {
-    "mtime": 1792643073.0153978,
-    "ast_hash": "7d028010bacb07fcb28ebc17f413a93d",
+    "mtime": 1796206376.2167637,
+    "ast_hash": "70b5b4732e4b013266f88a08458ea9a6",
     "semantic_hash": ""
   },
   "tests/integration/main.c": {
@@ -105,8 +105,8 @@
     "semantic_hash": ""
   },
   "tests/unit/test_conn.c": {
-    "mtime": 1792643571.579815,
-    "ast_hash": "b8f1038a0892644e85372000e8db905a",
+    "mtime": 1796206491.989841,
+    "ast_hash": "3f3c53bfd5f8d71c7c31596372c0e297",
     "semantic_hash": ""
   },
   "tests/unit/test_protocol.c": {
@@ -120,13 +120,13 @@
     "semantic_hash": ""
   },
   "tests/tools/bootstrap.sh": {
-    "mtime": 1792144539.680193,
-    "ast_hash": "f38e328d93f153f6308865d183acaad5",
+    "mtime": 1796206528.3643324,
+    "ast_hash": "fbdd70b6823c579d5aeb867797a08a8f",
     "semantic_hash": ""
   },
   "tests/tools/coverage.sh": {
-    "mtime": 1792643454.413827,
-    "ast_hash": "cbd6adab3be5c093d61f02a3d6c43dcf",
+    "mtime": 1796206810.7819815,
+    "ast_hash": "366570edae0987ec85fb311a994f0a9f",
     "semantic_hash": ""
   },
   "tests/tools/env.sh": {
@@ -135,8 +135,8 @@
     "semantic_hash": ""
   },
   "tests/tools/mutate.sh": {
-    "mtime": 1792643454.4139597,
-    "ast_hash": "1378940d6fb709ea25d709c2d8627ec9",
+    "mtime": 1796206534.6323457,
+    "ast_hash": "02dffc25b3cfc20bf07924d580e70250",
     "semantic_hash": ""
   },
   "tests/unit/test_cli.c": {
@@ -150,13 +150,13 @@
     "semantic_hash": ""
   },
   "tests/unit/test_interactive.c": {
-    "mtime": 1792401040.224417,
-    "ast_hash": "2272643ce8ef4f52e47f80b2f6e1cc56",
+    "mtime": 1796206676.3448136,
+    "ast_hash": "59f6d0314d579b4b624e3f4ada0df8a2",
     "semantic_hash": ""
   },
   "tests/unit/test_sock.c": {
-    "mtime": 1792641933.3076565,
-    "ast_hash": "f13de31f47f5bc5f04a948108b54aaf7",
+    "mtime": 1796206480.8087869,
+    "ast_hash": "38f3ca102a42b4654d3be32db2bc77fe",
     "semantic_hash": ""
   },
   "tests/unit/ut_common.c": {
@@ -175,8 +175,8 @@
     "semantic_hash": ""
   },
   "README.zh-CN.md": {
-    "mtime": 1792643583.667317,
-    "ast_hash": "a51228947af128e09b06099693b0b18e",
+    "mtime": 1796206606.5549197,
+    "ast_hash": "af373723e964378c7936220f23c76b88",
     "semantic_hash": ""
   },
   "mull.yml": {

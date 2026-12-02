@@ -352,7 +352,7 @@ static void test_client_connect_nonsocket(void **state)
 
 /* ── fake server: malformed / truncated responses ────────────────────────── */
 
-static int g_fake_mode;      /* 0 = bad magic, 1 = truncated body */
+static int g_fake_mode;      /* 0 = bad magic, 1 = truncated body, 2 = oversized data_len */
 static int g_fake_err;
 
 static void *fake_server_fn(void *arg)
@@ -379,6 +379,9 @@ static void *fake_server_fn(void *arg)
     fluxipc_resp_hdr_t h;
     if (g_fake_mode == 0) {
         h.magic = 0xDEADBEEF; h.status = 0; h.data_len = 0;
+    } else if (g_fake_mode == 2) {
+        h.magic = FLUXIPC_PROTO_MAGIC; h.status = 0;
+        h.data_len = FLUXIPC_RESP_MAX + 1;   /* client must refuse (EMSGSIZE) */
     } else {
         h.magic = FLUXIPC_PROTO_MAGIC; h.status = 0; h.data_len = 16;
     }
@@ -458,6 +461,42 @@ static void test_call_alloc_truncated_body(void **state)
     assert_int_equal(sock_call_alloc(sp, FLUXIPC_OP_CALL, "/x", 0, NULL, &p, &l),
                      -EIO);
     pthread_join(th, NULL);
+    assert_int_equal(g_fake_err, 0);
+}
+
+static void test_client_oversized_response(void **state)
+{
+    (void)state;
+    char sp[128];
+    g_fake_mode = 2; g_fake_err = 0;
+    fake_sock_path(sp, sizeof(sp));
+    pthread_t th;
+    assert_int_equal(pthread_create(&th, NULL, fake_server_fn, sp), 0);
+    usleep(50 * 1000);
+
+    char out[64];
+    /* header promises more than FLUXIPC_RESP_MAX → -EMSGSIZE, no allocation */
+    assert_int_equal(fluxipc_call(sp, "/x", 0, NULL, out, sizeof(out), NULL),
+                     -EMSGSIZE);
+    pthread_join(th, NULL);
+    assert_int_equal(g_fake_err, 0);
+}
+
+static void test_call_alloc_oversized_response(void **state)
+{
+    (void)state;
+    char sp[128];
+    g_fake_mode = 2; g_fake_err = 0;
+    fake_sock_path(sp, sizeof(sp));
+    pthread_t th;
+    assert_int_equal(pthread_create(&th, NULL, fake_server_fn, sp), 0);
+    usleep(50 * 1000);
+
+    char *p = NULL; size_t l = 0;
+    assert_int_equal(sock_call_alloc(sp, FLUXIPC_OP_CALL, "/x", 0, NULL, &p, &l),
+                     -EMSGSIZE);
+    pthread_join(th, NULL);
+    assert_null(p);
     assert_int_equal(g_fake_err, 0);
 }
 
@@ -545,6 +584,10 @@ int ut_sock(void)
         cmocka_unit_test_setup_teardown(test_client_truncated_body,
                                         sock_setup, sock_teardown),
         cmocka_unit_test_setup_teardown(test_call_alloc_truncated_body,
+                                        sock_setup, sock_teardown),
+        cmocka_unit_test_setup_teardown(test_client_oversized_response,
+                                        sock_setup, sock_teardown),
+        cmocka_unit_test_setup_teardown(test_call_alloc_oversized_response,
                                         sock_setup, sock_teardown),
         cmocka_unit_test_setup_teardown(test_client_null_path_and_len,
                                         sock_setup, sock_teardown),

@@ -123,7 +123,9 @@ int main(void)
 
 A handler receives:
 
-- `argc` / `argv`: `argv[0]` is the endpoint path, followed by call arguments
+- `argc` / `argv`: `argv[0]` is the endpoint path (a caller-side convention —
+  the CLI and the examples prepend it explicitly; the transport does not),
+  followed by call arguments
 - `out` / `cap`: output buffer (64 KiB in the socket server)
 - `out_len`: number of bytes written
 
@@ -215,7 +217,9 @@ int rc = fluxipc_call(
 ```
 
 `fluxipc_call()` opens a fresh connection per call, so independent threads can
-call concurrently.
+call concurrently. Blocking reads/writes are bounded by `FLUXIPC_CALL_TIMEOUT_MS`
+(default 5000 ms; a stalled server yields `-ETIMEDOUT`), and a response claiming
+more than 512 KiB is rejected with `-EMSGSIZE`.
 
 Endpoint discovery:
 
@@ -302,6 +306,9 @@ tests/
   client-side parallelism trivial.
 - **Bounded resources.** 32 concurrent connections, 512 KiB per-request cap,
   64 KiB handler output, 30 s idle timeout.
+- **Optional access gate.** The socket is world-accessible (0666) by design;
+  set `FLUXIPC_PEER_CHECK=1` in the server environment to accept only
+  same-uid (or root) peers via `SO_PEERCRED`.
 - **No allocation on the hot path.** The server reuses one IPC output buffer;
   connection buffers grow only as required.
 - **Text manifest.** Listing stays dependency-free while remaining easy to

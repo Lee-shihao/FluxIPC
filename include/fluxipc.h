@@ -44,7 +44,11 @@ typedef struct fluxipc_node fluxipc_node_t;
  * Invoked for Unix-socket / CLI calls.
  *
  * @param data     the method's data pointer
- * @param argc     argument count; argv[0] is the endpoint path
+ * @param argc     argument count.  By convention argv[0] is the endpoint path
+ *                 and argv[1..] are the call arguments.  The path travels in
+ *                 the wire header; the convention must be honoured by the
+ *                 caller — fluxipc-cli and the library examples prepend the
+ *                 path explicitly, the transport itself does not.
  * @param argv     argument vector (NUL-terminated strings)
  * @param out_buf  output buffer (may be NULL when @p out_cap is 0)
  * @param out_cap  capacity of @p out_buf
@@ -216,6 +220,9 @@ int fluxipc_node_leaves(fluxipc_node_t *node,
                         fluxipc_leaf_cb cb, void *user);
 
 /* ─── Node accessors (no locking) ─────────────────────────────────────────── */
+/* All handles below are borrowed: fluxipc_node_remove() frees the node, so
+ * a handle must never outlive the node it points to, nor be used from a
+ * thread while another thread may remove the subtree it belongs to. */
 const char             *fluxipc_node_path(const fluxipc_node_t *node);
 const char             *fluxipc_node_name(const fluxipc_node_t *node);
 const fluxipc_method_t *fluxipc_node_method(const fluxipc_node_t *node);
@@ -228,7 +235,10 @@ int                     fluxipc_node_is_leaf(const fluxipc_node_t *node);
  * @param prog_name  Unique short server name (socket / run-dir).
  * @return 0 on success, negative errno (-EALREADY if already initialised).
  *
- * Call this once, before starting any polling thread.
+ * Call this once, before starting any polling thread.  Lifecycle calls are
+ * not synchronised against each other: never run fluxipc_server_init()
+ * concurrently with fluxipc_destroy() (or another init) from different
+ * threads.  Use atomically-ordered sequencing or an external lock.
  */
 int  fluxipc_server_init(const char *prog_name);
 
@@ -236,7 +246,8 @@ int  fluxipc_server_init(const char *prog_name);
 
 /**
  * Blocking convenience wrapper for fluxipc_poll_timeout(-1).
- * @return 1 if activity was handled, 0 on timeout/wakeup, negative errno.
+ * @return 1 if activity was handled (including a wakeup), 0 on timeout,
+ *         negative errno.
  */
 int  fluxipc_poll(void);
 
@@ -245,9 +256,10 @@ int  fluxipc_poll(void);
  *
  * @param timeout_ms  < 0: wait indefinitely (until activity / wakeup / idle
  *                    deadline); 0: poll without blocking; > 0: upper bound.
- * @return 1 if activity was handled, 0 on timeout or EINTR, -EINVAL if the
- *         server is not running, -EBUSY if another thread is already polling,
- *         or another negative errno on a fatal select() error.
+ * @return 1 if activity was handled (a wakeup alone also yields 1), 0 on
+ *         timeout or EINTR, -EINVAL if the server is not running, -EBUSY if
+ *         another thread is already polling, or another negative errno on a
+ *         fatal select() error.
  *
  * May be called from an application-created thread.  Only one thread may be
  * inside this function at a time.
@@ -267,10 +279,12 @@ int  fluxipc_poll_timeout(int timeout_ms);
  */
 int  fluxipc_run(void);
 
-/** Wake a blocked event loop from any thread (does not stop it). */
+/** Wake a blocked event loop from any thread (does not stop it).  Must not
+ *  race fluxipc_destroy(): join the poll thread and quiesce first. */
 void fluxipc_wakeup(void);
 
-/** Request event-loop exit and wake it.  Safe to call from any thread. */
+/** Request event-loop exit and wake it.  Safe to call from any thread, but
+ *  like fluxipc_wakeup() it must not race fluxipc_destroy(). */
 void fluxipc_stop(void);
 
 /** True while the event loop is expected to keep running. */
@@ -280,7 +294,8 @@ int  fluxipc_is_running(void);
 /**
  * Tear down the server and free all resources.  The polling thread must have
  * exited (join it) before this call; fluxipc_destroy() is not re-entrant with
- * fluxipc_poll*().
+ * fluxipc_poll*().  It must also not race fluxipc_wakeup() /
+ * fluxipc_stop(): the ctx pointer those functions read is freed here.
  */
 void fluxipc_destroy(void);
 
@@ -334,6 +349,15 @@ int fluxipc_list_endpoints(const char *prog_name,
 /**
  * Low-level single IPC call to a Unix socket.  Thread-safe: every call opens
  * its own connection.
+ *
+ * @param ipc_path  endpoint path; also pass it as argv[0] if the handler
+ *                  expects the classic "argv[0] == path" convention (the
+ *                  transport does not prepend it).
+ *
+ * Blocking reads/writes are bounded by FLUXIPC_CALL_TIMEOUT_MS (default
+ * 5000 ms); a server that stalls yields -ETIMEDOUT.  A response larger than
+ * FLUXIPC_RESP_MAX (512 KiB) is rejected with -EMSGSIZE.
+ *
  * @return status from the handler (0 on success, negative errno on error).
  */
 int fluxipc_call(const char *sock_path, const char *ipc_path,

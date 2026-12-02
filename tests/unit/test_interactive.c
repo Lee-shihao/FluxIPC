@@ -998,6 +998,24 @@ static void test_dispatch_shell_args(void **state)
     assert_non_null(strstr(out, "hello"));
 }
 
+static void test_dispatch_shell_max_tokens(void **state)
+{
+    (void)state;
+    /* 64 tokens = MAX_TOK: the NULL terminator is written at tokens[ntok],
+     * which used to overflow the tokens[] array before the fix.  `false`
+     * exits 1, which is echoed back, proving the fork/exec path survived. */
+    char line[2048];
+    int n = snprintf(line, sizeof(line), "!false");
+    for (int i = 1; i < MAX_TOK; i++)
+        n += snprintf(line + n, sizeof(line) - (size_t)n, " a%d", i);
+    assert_int_equal(n, (int)strlen(line));
+
+    ut_capture_begin();
+    dispatch(line);
+    const char *out = ut_capture_end();
+    assert_non_null(strstr(out, "exit: 1"));
+}
+
 static void test_load_all_endpoints_scan(void **state)
 {
     (void)state;
@@ -1066,6 +1084,8 @@ int ut_interactive(void)
         cmocka_unit_test_setup_teardown(test_watch_loop, inter_srv_setup, inter_srv_teardown),
         cmocka_unit_test_setup_teardown(test_dispatch_arg_escapes, inter_srv_setup, inter_srv_teardown),
         cmocka_unit_test_setup_teardown(test_dispatch_shell_args, inter_setup, inter_teardown),
+        cmocka_unit_test_setup_teardown(test_dispatch_shell_max_tokens,
+                                        inter_setup, inter_teardown),
         cmocka_unit_test_setup_teardown(test_tree_clear_null, inter_setup, inter_teardown),
         cmocka_unit_test_setup_teardown(test_fs_generator_bare_bang, inter_setup, inter_teardown),
         cmocka_unit_test_setup_teardown(test_parse_arg_long_quoted, inter_setup, inter_teardown),

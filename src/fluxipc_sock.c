@@ -12,6 +12,7 @@
 #include "fluxipc_internal.h"
 
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <sys/uio.h>
 #include <sys/un.h>
 #include <sys/stat.h>
@@ -23,6 +24,39 @@
 #include <fcntl.h>
 
 #define IPC_OUT_CAP (64 * 1024)
+
+/* ─── Client-side blocking timeout ──────────────────────────────────────────
+ *
+ * The client uses a blocking socket; without a cap a wedged / malicious
+ * server could hang connect()-less reads forever.  FLUXIPC_CALL_TIMEOUT_MS
+ * overrides the default (milliseconds, 1..3600000).
+ */
+#define FLUXIPC_CALL_TIMEOUT_MS_DEFAULT 5000
+
+static int call_timeout_ms(void)
+{
+    const char *env = getenv("FLUXIPC_CALL_TIMEOUT_MS");
+    if (env && env[0]) {
+        long v = atol(env);
+        if (v > 0 && v <= 3600000) return (int)v;
+    }
+    return FLUXIPC_CALL_TIMEOUT_MS_DEFAULT;
+}
+
+static void apply_client_timeouts(int fd)
+{
+    int            ms = call_timeout_ms();
+    struct timeval tv = { .tv_sec = ms / 1000,
+                          .tv_usec = (ms % 1000) * 1000 };
+    (void)setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+    (void)setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+}
+
+/** Map an EAGAIN-style timeout errno from the blocking path to -ETIMEDOUT. */
+static int norm_timeout(int rc)
+{
+    return (rc == -EAGAIN || rc == -EWOULDBLOCK) ? -ETIMEDOUT : rc;
+}
 
 static int set_nonblocking(int fd)
 {
@@ -257,6 +291,8 @@ static int client_connect(const char *sock_path)
     int fd = socket(AF_UNIX, SOCK_STREAM, 0);
     if (fd < 0) return -errno;
 
+    apply_client_timeouts(fd);
+
     memset(&addr, 0, sizeof(addr));
     addr.sun_family = AF_UNIX;
     memcpy(addr.sun_path, sock_path, slen + 1);
@@ -275,15 +311,18 @@ int fluxipc_call(const char *sock_path, const char *ipc_path,
     if (fd < 0) return fd;
 
     int rc = client_send_request(fd, FLUXIPC_OP_CALL, ipc_path, argc, argv);
-    if (rc < 0) { close(fd); return rc; }
+    if (rc < 0) { close(fd); return norm_timeout(rc); }
 
     fluxipc_resp_hdr_t resp;
-    if (recv_all(fd, &resp, sizeof(resp)) < 0) { close(fd); return -EIO; }
+    rc = recv_all(fd, &resp, sizeof(resp));
+    if (rc < 0) { close(fd); return norm_timeout(rc) == rc ? -EIO : -ETIMEDOUT; }
     if (resp.magic != FLUXIPC_PROTO_MAGIC) { close(fd); return -EPROTO; }
+    if (resp.data_len > FLUXIPC_RESP_MAX)  { close(fd); return -EMSGSIZE; }
 
     if (resp.data_len > 0 && out_buf) {
         size_t to_read = resp.data_len < out_cap ? resp.data_len : out_cap;
-        if (recv_all(fd, out_buf, to_read) < 0) { close(fd); return -EIO; }
+        rc = recv_all(fd, out_buf, to_read);
+        if (rc < 0) { close(fd); return -EIO; }
         if (out_len) *out_len = to_read;
         char drain[256];
         size_t rem = resp.data_len - to_read;
@@ -310,11 +349,13 @@ int sock_call_alloc(const char *sock_path, uint16_t op, const char *ipc_path,
     if (fd < 0) return fd;
 
     int rc = client_send_request(fd, op, ipc_path, argc, argv);
-    if (rc < 0) { close(fd); return rc; }
+    if (rc < 0) { close(fd); return norm_timeout(rc); }
 
     fluxipc_resp_hdr_t resp;
-    if (recv_all(fd, &resp, sizeof(resp)) < 0) { close(fd); return -EIO; }
+    rc = recv_all(fd, &resp, sizeof(resp));
+    if (rc < 0) { close(fd); return norm_timeout(rc) == rc ? -EIO : -ETIMEDOUT; }
     if (resp.magic != FLUXIPC_PROTO_MAGIC) { close(fd); return -EPROTO; }
+    if (resp.data_len > FLUXIPC_RESP_MAX)  { close(fd); return -EMSGSIZE; }
 
     char *buf = NULL;
     if (resp.data_len > 0) {

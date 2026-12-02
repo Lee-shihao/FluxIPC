@@ -18,15 +18,9 @@ install_fluxipc() {
     echo "[fluxipc] Installing to $PREFIX ..."
     make -C "$ROOT_DIR" install PREFIX="$PREFIX"
 
-    echo "[fluxipc] Creating runtime directories ..."
-    install -d -m 0755 /run/fluxipc/bin 2>/dev/null || true
-    if [ -d /etc/tmpfiles.d ]; then
-        cat > /etc/tmpfiles.d/fluxipc.conf <<'EOF'
-d /run/fluxipc     0755 root root -
-d /run/fluxipc/bin 0755 root root -
-EOF
-        echo "[fluxipc] Written /etc/tmpfiles.d/fluxipc.conf"
-    fi
+    # Runtime sockets live in per-user directories created by the library at
+    # fluxipc_server_init() time (/run/user/<uid>/<prog>-fluxipc/); no
+    # system-level runtime directories are required.
 
     if command -v ldconfig &>/dev/null; then
         ldconfig
@@ -35,7 +29,7 @@ EOF
 
     echo "[fluxipc] Installation complete."
     echo "  Library : $PREFIX/lib/libfluxipc.so.1.0.0"
-    echo "  Header  : $PREFIX/include/fluxipc.h"
+    echo "  Header  : $PREFIX/include/fluxipc/fluxipc.h"
     echo "  CLI     : $PREFIX/bin/fluxipc-cli"
     echo "  pkg-cfg : $PREFIX/lib/pkgconfig/fluxipc.pc"
 }
@@ -43,9 +37,6 @@ EOF
 uninstall_fluxipc() {
     echo "[fluxipc] Uninstalling from prefix=$PREFIX ..."
     make -C "$ROOT_DIR" uninstall PREFIX="$PREFIX"
-
-    rmdir /run/fluxipc/bin /run/fluxipc 2>/dev/null || true
-    rm -f /etc/tmpfiles.d/fluxipc.conf
 
     if command -v ldconfig &>/dev/null; then ldconfig; fi
     echo "[fluxipc] Uninstall complete."

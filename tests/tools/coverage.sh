@@ -3,7 +3,7 @@
 # coverage.sh – build an instrumented UT+IT pair, run both, and gate on gcovr.
 #
 # Outputs into build/coverage/ (HTML, Cobertura XML, JSON summary).
-# Thresholds: COV_LINE_MIN / COV_BRANCH_MIN (env override, default 90 / 78).
+# Thresholds: COV_LINE_MIN / COV_BRANCH_MIN (env override, default 90 / 75).
 #
 set -euo pipefail
 
@@ -18,6 +18,13 @@ TOOLS="$ROOT/.tools"
 
 if [ ! -f "$TOOLS/usr/include/cmocka.h" ]; then
     echo "error: run 'make tools' first (cmocka not found)"; exit 1
+fi
+
+# Prefer the bootstrap-installed toolchain over whatever is on PATH.
+export PATH="$TOOLS/usr/bin:$PATH"
+
+if ! command -v gcovr >/dev/null 2>&1; then
+    echo "error: gcovr not found; run 'make tools' (bootstrap installs it)"; exit 1
 fi
 
 RL_CFLAGS="$(pkg-config --cflags readline 2>/dev/null || true)"
@@ -53,6 +60,10 @@ echo "== running integration suite =="
   sleep 0.2; ./fluxipc-it >/dev/null )
 
 echo "== line coverage =="
+# --gcov-ignore-parse-errors: newer gcov(1) versions can emit negative branch
+# hit counts (gcc bug 68080); warn instead of aborting the whole report.
+GCOVR_OPTS=(--gcov-ignore-parse-errors=negative_hits.warn_once_per_file)
+
 gcovr -r "$ROOT" "$BUILD" \
     --filter "$ROOT/src/.*" \
     --fail-under-line "$LINE_MIN" --fail-under-branch "$BRANCH_MIN" \
@@ -60,11 +71,14 @@ gcovr -r "$ROOT" "$BUILD" \
     --html-details "$OUT/index.html" \
     --xml "$OUT/cobertura.xml" \
     --json-summary "$OUT/summary.json" \
+    "${GCOVR_OPTS[@]}" \
     || { echo "!! coverage below threshold"; exit 1; }
 
 echo
 echo "== branch coverage =="
-gcovr -r "$ROOT" "$BUILD" --filter "$ROOT/src/.*" -b --txt
+# gcovr >= 6 replaced '-b' with '--txt-metric branch'.
+gcovr -r "$ROOT" "$BUILD" --filter "$ROOT/src/.*" --txt-metric branch --txt \
+    "${GCOVR_OPTS[@]}"
 
 echo
 echo "Report:    $OUT/index.html"

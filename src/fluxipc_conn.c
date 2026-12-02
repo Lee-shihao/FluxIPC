@@ -95,12 +95,32 @@ int conn_respond(fluxipc_conn_t *c, char *buf, size_t len)
 
 /* ─── accept ────────────────────────────────────────────────────────────── */
 
+/*
+ * Optional peer-credential gate.  The 0666 socket is a deliberate design
+ * choice (unprivileged clients must be able to call), so the check is off by
+ * default.  Setting FLUXIPC_PEER_CHECK in the server environment restricts
+ * the server to peers running as the same uid (or root).  Fail-open if the
+ * credential is unavailable so the check never bricks the transport.
+ */
+static int peer_allowed(int fd)
+{
+    const char *en = getenv("FLUXIPC_PEER_CHECK");
+    if (!en || !en[0]) return 1;
+
+    struct ucred cr;
+    socklen_t    cl = sizeof(cr);
+    if (getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &cr, &cl) < 0)
+        return 1;
+    return (cr.uid == getuid() || cr.uid == 0);
+}
+
 static void accept_unix(fluxipc_ctx_t *ctx)
 {
     for (;;) {
         int fd = accept4(ctx->server_fd, NULL, NULL,
                          SOCK_NONBLOCK | SOCK_CLOEXEC);
         if (fd < 0) return;
+        if (!peer_allowed(fd)) { close(fd); continue; }
         if (!conn_alloc(fd)) close(fd);
     }
 }
@@ -296,5 +316,10 @@ void fluxipc_ut_conn_read(fluxipc_ctx_t *ctx, fluxipc_conn_t *c)
 void fluxipc_ut_conn_write(fluxipc_conn_t *c)
 {
     conn_write(c);
+}
+
+int fluxipc_ut_peer_allowed(int fd)
+{
+    return peer_allowed(fd);
 }
 #endif
