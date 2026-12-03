@@ -12,6 +12,7 @@
 int ut_protocol(void);
 int ut_tree(void);
 int ut_core(void);
+int ut_json(void);
 int ut_sock(void);
 int ut_conn(void);
 int ut_interactive(void);
@@ -32,6 +33,7 @@ int main(void)
     failed += ut_protocol();
     failed += ut_tree();
     failed += ut_core();
+    failed += ut_json();
     failed += ut_sock();
     failed += ut_conn();
     failed += ut_interactive();

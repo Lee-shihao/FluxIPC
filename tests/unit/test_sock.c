@@ -159,6 +159,110 @@ static void test_process_list(void **state)
     ut_conn_free(&c);
 }
 
+/* ── CALL_JSON (op=3): JSON-twin dispatch ─────────────────────────────────── */
+
+static int json_hi_ipc(void *d, int argc, char **argv, fluxipc_json_t *j)
+{
+    (void)d; (void)argc; (void)argv;
+    fluxipc_json_obj_begin(j);
+    fluxipc_json_kv_bool(j, "hi", 1);
+    fluxipc_json_obj_end(j);
+    return 0;
+}
+
+/* Envelope for the json_hi_ipc() twin: {"hi":true} embedded under "data". */
+static const char ENV_OK[] = "{\"status\":0,\"error\":null,\"data\":{\"hi\":true}}";
+
+static void test_process_call_json(void **state)
+{
+    (void)state;
+    fluxipc_node_t *root = fluxipc_tree_root();
+    fluxipc_method_t mj = { .ipc = ut_ipc_echo, .ipc_json = json_hi_ipc,
+                            .data = (void *)"PONG" };
+    assert_non_null(fluxipc_node_leaf(root, "both", &mj));
+    fluxipc_method_t mt = { .ipc = ut_ipc_echo, .data = (void *)"PONG" };
+    assert_non_null(fluxipc_node_leaf(root, "textonly", &mt));
+
+    unsigned char buf[64];
+    fluxipc_conn_t c;
+    fluxipc_resp_hdr_t rh;
+
+    /* the JSON twin answers op=3 wrapped in the envelope */
+    size_t n = build_call(buf, FLUXIPC_OP_CALL_JSON, "/both", NULL);
+    ut_conn_init(&c, buf, n);
+    assert_int_equal(sock_conn_process(g_ctx, &c), 1);
+    memcpy(&rh, c.wbuf, sizeof(rh));
+    assert_int_equal(rh.status, 0);
+    assert_int_equal(rh.data_len, sizeof(ENV_OK) - 1);
+    assert_memory_equal(c.wbuf + sizeof(rh), ENV_OK, sizeof(ENV_OK) - 1);
+    ut_conn_free(&c);
+
+    /* a text-only leaf yields -EOPNOTSUPP inside the error envelope */
+    n = build_call(buf, FLUXIPC_OP_CALL_JSON, "/textonly", NULL);
+    ut_conn_init(&c, buf, n);
+    assert_int_equal(sock_conn_process(g_ctx, &c), 1);
+    memcpy(&rh, c.wbuf, sizeof(rh));
+    assert_int_equal(rh.status, -EOPNOTSUPP);
+    char body[128];
+    assert_int_equal(rh.data_len < sizeof(body) - 1, 1);
+    memcpy(body, c.wbuf + sizeof(rh), rh.data_len);
+    body[rh.data_len] = '\0';
+    assert_non_null(strstr(body, "\"error\":\"Operation not supported\""));
+    assert_non_null(strstr(body, "\"data\":null"));
+    ut_conn_free(&c);
+
+    /* classic op=1 is untouched and keeps returning the text form */
+    n = build_call(buf, FLUXIPC_OP_CALL, "/both", NULL);
+    ut_conn_init(&c, buf, n);
+    assert_int_equal(sock_conn_process(g_ctx, &c), 1);
+    memcpy(&rh, c.wbuf, sizeof(rh));
+    assert_int_equal(rh.status, 0);
+    assert_memory_equal(c.wbuf + sizeof(rh), "PONG", 4);
+    ut_conn_free(&c);
+}
+
+static void test_client_call_json(void **state)
+{
+    (void)state;
+    fluxipc_node_t *root = fluxipc_tree_root();
+    fluxipc_method_t mj = { .ipc = ut_ipc_echo, .ipc_json = json_hi_ipc,
+                            .data = (void *)"PONG" };
+    assert_non_null(fluxipc_node_leaf(root, "both2", &mj));
+    fluxipc_method_t mt = { .ipc = ut_ipc_echo, .data = (void *)"PONG" };
+    assert_non_null(fluxipc_node_leaf(root, "textonly2", &mt));
+
+    char out[128];
+    size_t len = 0;
+    char *argv[] = { (char *)"/both2" };
+
+    /* JSON twin via fluxipc_call_json(): envelope in, real status out */
+    assert_int_equal(fluxipc_call_json(ut_server_sock(), "/both2", 1, argv,
+                                       out, sizeof(out), &len), 0);
+    assert_int_equal(len, sizeof(ENV_OK) - 1);
+    assert_memory_equal(out, ENV_OK, sizeof(ENV_OK) - 1);
+
+    /* no JSON twin → -EOPNOTSUPP with the error envelope in the body */
+    assert_int_equal(fluxipc_call_json(ut_server_sock(), "/textonly2", 1, argv,
+                                       out, sizeof(out), &len), -EOPNOTSUPP);
+    char body[128];
+    assert_int_equal(len < sizeof(body) - 1, 1);
+    memcpy(body, out, len);
+    body[len] = '\0';
+    assert_non_null(strstr(body, "\"error\":\"Operation not supported\""));
+
+    /* classic client keeps the text form */
+    assert_int_equal(fluxipc_call(ut_server_sock(), "/both2", 1, argv,
+                                  out, sizeof(out), &len), 0);
+    assert_memory_equal(out, "PONG", 4);
+
+    /* missing endpoint → -ENOENT with the error envelope */
+    assert_int_equal(fluxipc_call_json(ut_server_sock(), "/nope", 1, argv,
+                                       out, sizeof(out), &len), -ENOENT);
+    memcpy(body, out, len);
+    body[len] = '\0';
+    assert_non_null(strstr(body, "\"error\":\"No such file or directory\""));
+}
+
 static void test_client_roundtrip(void **state)
 {
     (void)state;
@@ -545,6 +649,10 @@ static void test_server_create_bind_failure(void **state)
 int ut_sock(void)
 {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test_setup_teardown(test_process_call_json,
+                                        sock_setup, sock_teardown),
+        cmocka_unit_test_setup_teardown(test_client_call_json,
+                                        sock_setup, sock_teardown),
         cmocka_unit_test_setup_teardown(test_process_needs_header,
                                         sock_setup, sock_teardown),
         cmocka_unit_test_setup_teardown(test_process_bad_magic,

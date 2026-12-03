@@ -27,6 +27,7 @@
 #define FLUXIPC_PROTO_MAGIC   0x464C5832UL  /* "FLX2" (bump on protocol change) */
 #define FLUXIPC_OP_CALL       1
 #define FLUXIPC_OP_LIST       2
+#define FLUXIPC_OP_CALL_JSON  3   /* additive: CALL via the leaf's JSON twin */
 
 typedef struct {
     uint32_t magic;
@@ -145,6 +146,12 @@ int  sock_conn_process(fluxipc_ctx_t *ctx, fluxipc_conn_t *c);
 int fluxipc_dispatch_ipc(fluxipc_ctx_t *ctx, const char *path,
                          int argc, char **argv,
                          void *out, size_t out_cap, size_t *out_len);
+
+/** Like fluxipc_dispatch_ipc() but routes to the leaf's JSON twin; a leaf
+ *  without one yields -EOPNOTSUPP (endpoint exists but has no JSON form). */
+int fluxipc_dispatch_ipc_json(fluxipc_ctx_t *ctx, const char *path,
+                              int argc, char **argv,
+                              void *out, size_t out_cap, size_t *out_len);
 
 /**
  * Build the text manifest of every leaf at or below @p node.

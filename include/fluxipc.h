@@ -38,6 +38,32 @@ extern "C" {
 
 /* ─── Forward declarations ────────────────────────────────────────────────── */
 typedef struct fluxipc_node fluxipc_node_t;
+typedef struct fluxipc_json fluxipc_json_t;   /* built-in JSON writer, below */
+
+/**
+ * JSON-native handler.  Unlike fluxipc_handler_fn it receives the
+ * library-owned JSON writer instead of a raw byte buffer: the handler only
+ * *describes* the data, the library owns the serialization mechanics
+ * (buffer binding, bounds checking, document termination).  A handler that
+ * returns 0 with an empty or broken document is reported as -ENOSPC by the
+ * dispatcher.
+ *
+ *     static int info_json(void *d, int argc, char **argv, fluxipc_json_t *j)
+ *     {
+ *         fluxipc_json_obj_begin(j);
+ *         fluxipc_json_kv_str(j, "service", "myapp");
+ *         fluxipc_json_kv_int(j, "pid", (long long)getpid());
+ *         fluxipc_json_obj_end(j);
+ *         return 0;
+ *     }
+ *
+ * @return 0 on success, negative errno on error (surfaces in the op=3
+ *         response envelope: {"status":<rc>,"error":...,"data":null})
+ */
+typedef int (*fluxipc_json_fn)(void            *data,
+                               int              argc,
+                               char           **argv,
+                               fluxipc_json_t  *j);
 
 /* ─── IPC handler ─────────────────────────────────────────────────────────── */
 /**
@@ -66,11 +92,24 @@ typedef int (*fluxipc_handler_fn)(void   *data,
 /**
  * Metadata + implementation of a leaf.  A leaf must have a non-NULL @c ipc
  * handler.  @c summary is copied by the library and exposed through LIST.
+ *
+ * @c ipc_json optionally registers a JSON twin for the same endpoint: when
+ * set, callers requesting JSON (fluxipc_call_json(), CLI @c --json) invoke
+ * it instead of @c ipc, so one endpoint can serve both a human-readable and
+ * a machine-parsable form.  Leave it NULL for text-only endpoints.  The twin
+ * is a distinct type (fluxipc_json_fn) so passing a text-style handler is a
+ * compile-time error.
+ *
+ * Layout note: @c ipc_json was appended in v1.1.  Handlers and the library
+ * always compile into the same server binary, and designated initializers
+ * (FLUXIPC_METHOD()) zero-fill trailing fields, so source compatibility is
+ * preserved — rebuild the server as a whole when upgrading headers.
  */
 typedef struct {
     const char         *summary;
     fluxipc_handler_fn  ipc;
     void               *data;
+    fluxipc_json_fn     ipc_json;   /* optional JSON twin; NULL = text only */
 } fluxipc_method_t;
 
 /**
@@ -80,6 +119,8 @@ typedef struct {
  *
  *     fluxipc_register_method("/greet/hello", &FLUXIPC_METHOD(
  *         hello_ipc, "Say hello"));
+ *
+ * Unnamed members (including @c ipc_json) are zero-filled.
  */
 #define FLUXIPC_METHOD(ipc_fn, sum) \
     (fluxipc_method_t){ .ipc = (ipc_fn), .summary = (sum) }
@@ -87,6 +128,92 @@ typedef struct {
 /** Like FLUXIPC_METHOD() but also sets the per-leaf @c data pointer. */
 #define FLUXIPC_METHOD_D(ipc_fn, data_ptr, sum) \
     (fluxipc_method_t){ .ipc = (ipc_fn), .data = (data_ptr), .summary = (sum) }
+
+/** Like FLUXIPC_METHOD() but also registers a JSON twin handler. */
+#define FLUXIPC_METHOD2(ipc_fn, json_fn, sum)                       \
+    (fluxipc_method_t){ .ipc = (ipc_fn), .ipc_json = (json_fn),     \
+                        .summary = (sum) }
+
+/** FLUXIPC_METHOD2() with a per-leaf @c data pointer. */
+#define FLUXIPC_METHOD2_D(ipc_fn, json_fn, data_ptr, sum)           \
+    (fluxipc_method_t){ .ipc = (ipc_fn), .ipc_json = (json_fn),     \
+                        .data = (data_ptr), .summary = (sum) }
+
+/* ─── Built-in JSON writer ────────────────────────────────────────────────── */
+/**
+ * Minimal, dependency-free JSON writer for handlers.  A fluxipc_json_t
+ * streams into a caller-provided buffer; every append is bounds-checked and
+ * overflow latches a failure flag that fluxipc_json_finish() reports as 0.
+ *
+ * JSON twin handlers (fluxipc_json_fn) get a library-bound writer and only
+ * describe the data — begin()/finish() are the dispatcher's job:
+ *
+ *     static int info_json(void *d, int argc, char **argv, fluxipc_json_t *j)
+ *     {
+ *         fluxipc_json_obj_begin(j);
+ *         fluxipc_json_kv_str(j, "service", "myapp");
+ *         fluxipc_json_kv_int(j, "pid", (long long)getpid());
+ *         fluxipc_json_obj_end(j);
+ *         return 0;
+ *     }
+ *
+ * The output is compact (no added whitespace).  Strings are escaped per RFC
+ * 8259 (quotes, backslashes and control characters); bytes >= 0x80 pass
+ * through unchanged (input is assumed to be valid UTF-8).  fluxipc_json_num()
+ * emits non-finite doubles as null.
+ */
+#define FLUXIPC_JSON_MAX_DEPTH 16
+
+typedef struct fluxipc_json {
+    char   *base;              /* first byte of the output buffer         */
+    char   *p;                 /* next write position                     */
+    char   *end;               /* one past the buffer end                 */
+    int     failed;            /* latched on any overflow / misuse        */
+    int     depth;             /* current container nesting depth (0..MAX)*/
+    uint8_t comma[FLUXIPC_JSON_MAX_DEPTH + 1]; /* per-level separator flag */
+} fluxipc_json_t;
+
+/** Bind the writer to @p buf/@p cap and reset all state. */
+void fluxipc_json_begin(fluxipc_json_t *j, void *buf, size_t cap);
+
+/** Open/close a JSON object ("{...}"). */
+void fluxipc_json_obj_begin(fluxipc_json_t *j);
+void fluxipc_json_obj_end(fluxipc_json_t *j);
+
+/** Open/close a JSON array ("[...]"). */
+void fluxipc_json_arr_begin(fluxipc_json_t *j);
+void fluxipc_json_arr_end(fluxipc_json_t *j);
+
+/** Write an object member key ("key":) ahead of a nested value/container. */
+void fluxipc_json_key(fluxipc_json_t *j, const char *key);
+
+/** Value primitives: usable as object members (after key()) or array items. */
+void fluxipc_json_str (fluxipc_json_t *j, const char *val);
+void fluxipc_json_int (fluxipc_json_t *j, long long val);
+void fluxipc_json_num (fluxipc_json_t *j, double val);
+void fluxipc_json_bool(fluxipc_json_t *j, int val);
+void fluxipc_json_null(fluxipc_json_t *j);
+
+/** Convenience: write the object member "key": value in one call. */
+void fluxipc_json_kv_str (fluxipc_json_t *j, const char *key, const char *val);
+void fluxipc_json_kv_int (fluxipc_json_t *j, const char *key, long long val);
+void fluxipc_json_kv_num (fluxipc_json_t *j, const char *key, double val);
+void fluxipc_json_kv_bool(fluxipc_json_t *j, const char *key, int val);
+void fluxipc_json_kv_null(fluxipc_json_t *j, const char *key);
+
+/**
+ * Embed an already-serialized JSON fragment verbatim (e.g. the output of
+ * another producer, or a nested document built earlier).  Bounds-checked
+ * like any other append; the caller guarantees @p json is valid JSON.
+ */
+void fluxipc_json_raw(fluxipc_json_t *j, const char *json);
+
+/**
+ * Terminate the document: NUL-terminate the buffer (if capacity allows) and
+ * return the number of bytes written.  Returns 0 if any append overflowed,
+ * a container was left open, or the writer was misused.
+ */
+size_t fluxipc_json_finish(fluxipc_json_t *j);
 
 /* ─── Namespace tree ──────────────────────────────────────────────────────── */
 
@@ -363,6 +490,31 @@ int fluxipc_list_endpoints(const char *prog_name,
 int fluxipc_call(const char *sock_path, const char *ipc_path,
                  int argc, char **argv,
                  void *out_buf, size_t out_cap, size_t *out_len);
+
+/**
+ * JSON variant of fluxipc_call(): sends FLUXIPC_OP_CALL_JSON so the server
+ * invokes the endpoint's JSON twin handler instead of the text handler.
+ *
+ * The response body is ALWAYS a JSON envelope, success or failure:
+ *
+ *   {"status":0,"error":null,"data":{...twin output...}}
+ *   {"status":-2,"error":"No such file or directory","data":null}
+ *
+ * @p out_buf receives the envelope; @p out_len its length (not
+ * NUL-terminated).  @return the operation status, mirrored inside the
+ * envelope's "status" field:
+ *   0            success; "data" holds the twin's JSON.
+ *   <0           errno-style failure ("data" is null, "error" the reason):
+ *                -ENOENT unknown path, -EOPNOTSUPP endpoint without a JSON
+ *                twin, or the handler's own error.
+ *   -ECONNRESET  the server predates op=3 and closed the connection; the
+ *                body is empty, so the caller must synthesize the envelope.
+ * Everything else (timeouts, response limits, the argv[0] convention)
+ * behaves exactly like fluxipc_call().
+ */
+int fluxipc_call_json(const char *sock_path, const char *ipc_path,
+                      int argc, char **argv,
+                      void *out_buf, size_t out_cap, size_t *out_len);
 
 #ifdef __cplusplus
 }

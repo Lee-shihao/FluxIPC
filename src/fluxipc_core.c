@@ -475,20 +475,25 @@ int fluxipc_node_is_leaf(const fluxipc_node_t *n)
 
 /* ─── Dispatch ────────────────────────────────────────────────────────────── */
 
-int fluxipc_dispatch_ipc(fluxipc_ctx_t *ctx, const char *path,
-                         int argc, char **argv,
-                         void *out, size_t out_cap, size_t *out_len)
+static int dispatch_ipc(fluxipc_ctx_t *ctx, const char *path,
+                        int argc, char **argv,
+                        void *out, size_t out_cap, size_t *out_len,
+                        int want_json)
 {
     if (out_len) *out_len = 0;
     if (!ctx || !path) return -EINVAL;
 
     fluxipc_handler_fn handler = NULL;
+    fluxipc_json_fn    jfn     = NULL;
     void              *data    = NULL;
+    int                found   = 0;
 
     pthread_mutex_lock(&ctx->tree_lock);
     fluxipc_node_t *node = tree_find_path(ctx->root, path);
     if (node_is_leaf(node)) {
+        found   = 1;
         handler = node->method.ipc;
+        jfn     = node->method.ipc_json;
         data    = node->method.data;
     }
     pthread_mutex_unlock(&ctx->tree_lock);
@@ -501,18 +506,49 @@ int fluxipc_dispatch_ipc(fluxipc_ctx_t *ctx, const char *path,
 
     fluxipc_request_t req = {
         .path    = path,
-        .matched = handler ? 1 : 0,
+        .matched = found,
     };
     if (pre) pre(&req, user);
 
-    int rc = handler ? handler(data, argc, argv, out, out_cap, out_len)
+    int rc;
+    if (want_json) {
+        if (!jfn) {
+            rc = found ? -EOPNOTSUPP   /* leaf exists but has no JSON twin */
+                       : -ENOENT;
+        } else {
+            /* The library owns the writer lifecycle: the handler only
+             * describes the data; finish() below serializes it. */
+            fluxipc_json_t j;
+            fluxipc_json_begin(&j, out, out_cap);
+            rc = jfn(data, argc, argv, &j);
+            size_t n = fluxipc_json_finish(&j);
+            if (rc == 0 && n == 0) rc = -ENOSPC;   /* overflow / misuse */
+            if (rc == 0 && out_len) *out_len = n;
+        }
+    } else {
+        rc = handler ? handler(data, argc, argv, out, out_cap, out_len)
                      : -ENOENT;
+    }
 
     req.status  = rc;
     req.out_buf = out;
     req.out_len = (rc == 0 && out_len) ? *out_len : 0;
     if (post) post(&req, user);
     return rc;
+}
+
+int fluxipc_dispatch_ipc(fluxipc_ctx_t *ctx, const char *path,
+                         int argc, char **argv,
+                         void *out, size_t out_cap, size_t *out_len)
+{
+    return dispatch_ipc(ctx, path, argc, argv, out, out_cap, out_len, 0);
+}
+
+int fluxipc_dispatch_ipc_json(fluxipc_ctx_t *ctx, const char *path,
+                              int argc, char **argv,
+                              void *out, size_t out_cap, size_t *out_len)
+{
+    return dispatch_ipc(ctx, path, argc, argv, out, out_cap, out_len, 1);
 }
 
 /* ─── fluxipc_set_request_hooks ────────────────────────────────────────────── */

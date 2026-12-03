@@ -25,6 +25,10 @@
 
 #define IPC_OUT_CAP (64 * 1024)
 
+/* CALL_JSON envelope composer (defined near the end of this file). */
+static size_t json_envelope(char *buf, size_t cap, int rc,
+                            const char *payload, size_t plen);
+
 /* ─── Client-side blocking timeout ──────────────────────────────────────────
  *
  * The client uses a blocking socket; without a cap a wedged / malicious
@@ -166,7 +170,12 @@ int sock_conn_process(fluxipc_ctx_t *ctx, fluxipc_conn_t *c)
         return r < 0 ? -1 : 1;
     }
 
-    if (h.op != FLUXIPC_OP_CALL) return -1;
+    int want_json = 0;
+    if (h.op == FLUXIPC_OP_CALL_JSON) {
+        want_json = 1;                      /* additive JSON-twin dispatch */
+    } else if (h.op != FLUXIPC_OP_CALL) {
+        return -1;                          /* unknown op → old servers too */
+    }
 
     const char *raw_path = c->rbuf + sizeof(h);
     if (memchr(raw_path, '\0', h.path_len) != NULL) return -1;
@@ -192,12 +201,66 @@ int sock_conn_process(fluxipc_ctx_t *ctx, fluxipc_conn_t *c)
         if (!ctx->ipc_out) return -1;
     }
     size_t out_len = 0;
-    int rc = fluxipc_dispatch_ipc(ctx, path, argc, argv,
-                                  ctx->ipc_out, IPC_OUT_CAP, &out_len);
+    int rc = want_json
+        ? fluxipc_dispatch_ipc_json(ctx, path, argc, argv,
+                                    ctx->ipc_out, IPC_OUT_CAP, &out_len)
+        : fluxipc_dispatch_ipc(ctx, path, argc, argv,
+                               ctx->ipc_out, IPC_OUT_CAP, &out_len);
     if (rc < 0) out_len = 0;
+
+    /* op=3 wraps every outcome into the JSON envelope so the body alone
+     * carries status, error reason and payload for non-C consumers:
+     *   {"status":<rc>,"error":<msg|null>,"data":<twin output|null>} */
+    if (want_json) {
+        size_t env = json_envelope(ctx->ipc_out, IPC_OUT_CAP, rc,
+                                   rc == 0 ? ctx->ipc_out : NULL, out_len);
+        if (env == 0) {
+            /* payload did not fit the envelope: report -ENOSPC instead */
+            rc  = -ENOSPC;
+            env = json_envelope(ctx->ipc_out, IPC_OUT_CAP, rc, NULL, 0);
+        }
+        out_len = env;
+    }
 
     int r = send_unix_response(c, rc, ctx->ipc_out, out_len);
     return r < 0 ? -1 : 1;
+}
+
+/* ─── CALL_JSON envelope ──────────────────────────────────────────────────── */
+
+/**
+ * Wrap a CALL_JSON result into the wire envelope
+ *   {"status":<rc>,"error":<strerror|null>,"data":<payload|null>}
+ * composed in place: @p payload (pre-serialized JSON already sitting at the
+ * start of @p buf) is shifted right behind the envelope head.
+ *
+ * @return body length, or 0 if it does not fit (caller reports -ENOSPC).
+ */
+static size_t json_envelope(char *buf, size_t cap, int rc,
+                            const char *payload, size_t plen)
+{
+    char head[256];
+    fluxipc_json_t j;
+    fluxipc_json_begin(&j, head, sizeof(head));
+    fluxipc_json_obj_begin(&j);
+    fluxipc_json_kv_int (&j, "status", rc);
+    fluxipc_json_kv_str  (&j, "error", rc == 0 ? NULL : strerror(-rc));
+    fluxipc_json_key     (&j, "data");          /* value appended below */
+    if (j.failed) return 0;
+    size_t head_len = (size_t)(j.p - head);
+
+    if (!payload || plen == 0) {                /* error / empty: data:null */
+        if (head_len + 5 > cap) return 0;
+        memcpy(buf, head, head_len);
+        memcpy(buf + head_len, "null}", 5);
+        return head_len + 5;
+    }
+
+    if (head_len + plen + 1 > cap) return 0;    /* payload + '}' does not fit */
+    memmove(buf + head_len, payload, plen);
+    memcpy(buf, head, head_len);
+    buf[head_len + plen] = '}';
+    return head_len + plen + 1;
 }
 
 /* ─── Client helpers ──────────────────────────────────────────────────────── */
@@ -303,14 +366,15 @@ static int client_connect(const char *sock_path)
     return fd;
 }
 
-int fluxipc_call(const char *sock_path, const char *ipc_path,
-                 int argc, char **argv,
-                 void *out_buf, size_t out_cap, size_t *out_len)
+/** Shared body of fluxipc_call()/fluxipc_call_json(): differs only in op. */
+static int call_buf(const char *sock_path, uint16_t op, const char *ipc_path,
+                    int argc, char **argv,
+                    void *out_buf, size_t out_cap, size_t *out_len)
 {
     int fd = client_connect(sock_path);
     if (fd < 0) return fd;
 
-    int rc = client_send_request(fd, FLUXIPC_OP_CALL, ipc_path, argc, argv);
+    int rc = client_send_request(fd, op, ipc_path, argc, argv);
     if (rc < 0) { close(fd); return norm_timeout(rc); }
 
     fluxipc_resp_hdr_t resp;
@@ -337,6 +401,22 @@ int fluxipc_call(const char *sock_path, const char *ipc_path,
 
     close(fd);
     return resp.status;
+}
+
+int fluxipc_call(const char *sock_path, const char *ipc_path,
+                 int argc, char **argv,
+                 void *out_buf, size_t out_cap, size_t *out_len)
+{
+    return call_buf(sock_path, FLUXIPC_OP_CALL, ipc_path, argc, argv,
+                    out_buf, out_cap, out_len);
+}
+
+int fluxipc_call_json(const char *sock_path, const char *ipc_path,
+                      int argc, char **argv,
+                      void *out_buf, size_t out_cap, size_t *out_len)
+{
+    return call_buf(sock_path, FLUXIPC_OP_CALL_JSON, ipc_path, argc, argv,
+                    out_buf, out_cap, out_len);
 }
 
 int sock_call_alloc(const char *sock_path, uint16_t op, const char *ipc_path,

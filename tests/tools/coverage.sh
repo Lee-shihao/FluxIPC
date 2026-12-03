@@ -36,10 +36,11 @@ COV_LIBS="--coverage -lrt -lpthread -lreadline \
  -Wl,-rpath,$TOOLS/usr/lib/x86_64-linux-gnu"
 
 LIB_SRCS=(src/fluxipc_core.c src/fluxipc_tree.c src/fluxipc_sock.c \
-          src/fluxipc_conn.c)
+          src/fluxipc_conn.c src/fluxipc_json.c)
 
 UNIT_SRCS=(tests/unit/ut_main.c tests/unit/ut_common.c \
            tests/unit/test_protocol.c tests/unit/test_tree.c tests/unit/test_core.c \
+           tests/unit/test_json.c \
            tests/unit/test_sock.c tests/unit/test_conn.c \
            tests/unit/test_interactive.c tests/unit/test_cli.c)
 

@@ -52,9 +52,10 @@ MLIBS="-lrt -lpthread -lreadline \
 export ASAN_OPTIONS="detect_leaks=0:abort_on_error=1:exitcode=99"
 
 LIB_SRCS=(src/fluxipc_core.c src/fluxipc_tree.c src/fluxipc_sock.c \
-          src/fluxipc_conn.c)
+          src/fluxipc_conn.c src/fluxipc_json.c)
 UNIT_SRCS=(tests/unit/ut_main.c tests/unit/ut_common.c \
            tests/unit/test_protocol.c tests/unit/test_tree.c tests/unit/test_core.c \
+           tests/unit/test_json.c \
            tests/unit/test_sock.c tests/unit/test_conn.c \
            tests/unit/test_interactive.c tests/unit/test_cli.c)
 
