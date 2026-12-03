@@ -8,7 +8,7 @@ LDFLAGS  +=
 LDLIBS   += -lrt -lpthread
 CLI_LDLIBS := $(LDLIBS) -lreadline
 
-VERSION      ?= 1.0.0
+VERSION      ?= 1.1.0
 PREFIX       ?= /usr
 LIBDIR       ?= $(PREFIX)/lib
 INCLUDEDIR   ?= $(PREFIX)/include/fluxipc
@@ -29,7 +29,7 @@ LIB_PIC_OBJS := $(LIB_SRCS:.c=.pic.o)
 LIB_OBJS     := $(LIB_SRCS:.c=.o)
 CLI_OBJS     := $(CLI_SRCS:.c=.o)
 
-TARGET_LIB  := libfluxipc.so.1.0.0
+TARGET_LIB  := libfluxipc.so.1.1.0
 SONAME      := libfluxipc.so.1
 TARGET_STATIC := libfluxipc.a
 TARGET_CLI  := fluxipc-cli
