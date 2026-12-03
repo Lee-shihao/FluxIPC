@@ -127,9 +127,10 @@ fluxipc_node_t *tree_leaf(fluxipc_node_t *parent, const char *name,
     fluxipc_node_t *n = node_alloc(name);
     if (!n) { errno = ENOMEM; return NULL; }
 
-    n->method.ipc     = method->ipc;
-    n->method.data    = method->data;
-    n->method.summary = dup_or_null(method->summary);
+    n->method.ipc      = method->ipc;
+    n->method.data     = method->data;
+    n->method.summary  = dup_or_null(method->summary);
+    n->method.ipc_json = method->ipc_json;
 
     n->parent = parent;
     set_full_path(n, parent, name);
@@ -153,6 +154,9 @@ void tree_leaf_merge(fluxipc_node_t *node, const fluxipc_method_t *src)
 
     if (!node->method.summary && src->summary)
         node->method.summary = dup_or_null(src->summary);
+
+    if (!node->method.ipc_json && src->ipc_json)
+        node->method.ipc_json = src->ipc_json;
 }
 
 /* ─── Destroy ─────────────────────────────────────────────────────────────── */

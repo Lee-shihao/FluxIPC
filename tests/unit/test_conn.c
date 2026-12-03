@@ -309,6 +309,34 @@ static void test_poll_no_descriptors(void **state)
     ut_server_down();
 }
 
+/* ── optional peer-credential gate ───────────────────────────────────────── */
+
+static void test_peer_allowed_disabled_by_default(void **state)
+{
+    (void)state;
+    unsetenv("FLUXIPC_PEER_CHECK");
+
+    int fds[2];
+    assert_int_equal(socketpair(AF_UNIX, SOCK_STREAM, 0, fds), 0);
+    /* gate off → everything is accepted */
+    assert_int_equal(fluxipc_ut_peer_allowed(fds[0]), 1);
+    close(fds[0]); close(fds[1]);
+}
+
+static void test_peer_allowed_same_uid(void **state)
+{
+    (void)state;
+    setenv("FLUXIPC_PEER_CHECK", "1", 1);
+
+    int fds[2];
+    assert_int_equal(socketpair(AF_UNIX, SOCK_STREAM, 0, fds), 0);
+    /* both ends belong to this process → same uid → accepted */
+    assert_int_equal(fluxipc_ut_peer_allowed(fds[0]), 1);
+    close(fds[0]); close(fds[1]);
+
+    unsetenv("FLUXIPC_PEER_CHECK");
+}
+
 int ut_conn(void)
 {
     const struct CMUnitTest tests[] = {
@@ -325,6 +353,8 @@ int ut_conn(void)
         cmocka_unit_test(test_write_partial_then_drain),
         cmocka_unit_test(test_idle_timeout),
         cmocka_unit_test(test_poll_no_descriptors),
+        cmocka_unit_test(test_peer_allowed_disabled_by_default),
+        cmocka_unit_test(test_peer_allowed_same_uid),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -12,6 +12,7 @@
 #include "fluxipc_internal.h"
 
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <sys/uio.h>
 #include <sys/un.h>
 #include <sys/stat.h>
@@ -23,6 +24,43 @@
 #include <fcntl.h>
 
 #define IPC_OUT_CAP (64 * 1024)
+
+/* CALL_JSON envelope composer (defined near the end of this file). */
+static size_t json_envelope(char *buf, size_t cap, int rc,
+                            const char *payload, size_t plen);
+
+/* ─── Client-side blocking timeout ──────────────────────────────────────────
+ *
+ * The client uses a blocking socket; without a cap a wedged / malicious
+ * server could hang connect()-less reads forever.  FLUXIPC_CALL_TIMEOUT_MS
+ * overrides the default (milliseconds, 1..3600000).
+ */
+#define FLUXIPC_CALL_TIMEOUT_MS_DEFAULT 5000
+
+static int call_timeout_ms(void)
+{
+    const char *env = getenv("FLUXIPC_CALL_TIMEOUT_MS");
+    if (env && env[0]) {
+        long v = atol(env);
+        if (v > 0 && v <= 3600000) return (int)v;
+    }
+    return FLUXIPC_CALL_TIMEOUT_MS_DEFAULT;
+}
+
+static void apply_client_timeouts(int fd)
+{
+    int            ms = call_timeout_ms();
+    struct timeval tv = { .tv_sec = ms / 1000,
+                          .tv_usec = (ms % 1000) * 1000 };
+    (void)setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+    (void)setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+}
+
+/** Map an EAGAIN-style timeout errno from the blocking path to -ETIMEDOUT. */
+static int norm_timeout(int rc)
+{
+    return (rc == -EAGAIN || rc == -EWOULDBLOCK) ? -ETIMEDOUT : rc;
+}
 
 static int set_nonblocking(int fd)
 {
@@ -132,7 +170,12 @@ int sock_conn_process(fluxipc_ctx_t *ctx, fluxipc_conn_t *c)
         return r < 0 ? -1 : 1;
     }
 
-    if (h.op != FLUXIPC_OP_CALL) return -1;
+    int want_json = 0;
+    if (h.op == FLUXIPC_OP_CALL_JSON) {
+        want_json = 1;                      /* additive JSON-twin dispatch */
+    } else if (h.op != FLUXIPC_OP_CALL) {
+        return -1;                          /* unknown op → old servers too */
+    }
 
     const char *raw_path = c->rbuf + sizeof(h);
     if (memchr(raw_path, '\0', h.path_len) != NULL) return -1;
@@ -158,12 +201,66 @@ int sock_conn_process(fluxipc_ctx_t *ctx, fluxipc_conn_t *c)
         if (!ctx->ipc_out) return -1;
     }
     size_t out_len = 0;
-    int rc = fluxipc_dispatch_ipc(ctx, path, argc, argv,
-                                  ctx->ipc_out, IPC_OUT_CAP, &out_len);
+    int rc = want_json
+        ? fluxipc_dispatch_ipc_json(ctx, path, argc, argv,
+                                    ctx->ipc_out, IPC_OUT_CAP, &out_len)
+        : fluxipc_dispatch_ipc(ctx, path, argc, argv,
+                               ctx->ipc_out, IPC_OUT_CAP, &out_len);
     if (rc < 0) out_len = 0;
+
+    /* op=3 wraps every outcome into the JSON envelope so the body alone
+     * carries status, error reason and payload for non-C consumers:
+     *   {"status":<rc>,"error":<msg|null>,"data":<twin output|null>} */
+    if (want_json) {
+        size_t env = json_envelope(ctx->ipc_out, IPC_OUT_CAP, rc,
+                                   rc == 0 ? ctx->ipc_out : NULL, out_len);
+        if (env == 0) {
+            /* payload did not fit the envelope: report -ENOSPC instead */
+            rc  = -ENOSPC;
+            env = json_envelope(ctx->ipc_out, IPC_OUT_CAP, rc, NULL, 0);
+        }
+        out_len = env;
+    }
 
     int r = send_unix_response(c, rc, ctx->ipc_out, out_len);
     return r < 0 ? -1 : 1;
+}
+
+/* ─── CALL_JSON envelope ──────────────────────────────────────────────────── */
+
+/**
+ * Wrap a CALL_JSON result into the wire envelope
+ *   {"status":<rc>,"error":<strerror|null>,"data":<payload|null>}
+ * composed in place: @p payload (pre-serialized JSON already sitting at the
+ * start of @p buf) is shifted right behind the envelope head.
+ *
+ * @return body length, or 0 if it does not fit (caller reports -ENOSPC).
+ */
+static size_t json_envelope(char *buf, size_t cap, int rc,
+                            const char *payload, size_t plen)
+{
+    char head[256];
+    fluxipc_json_t j;
+    fluxipc_json_begin(&j, head, sizeof(head));
+    fluxipc_json_obj_begin(&j);
+    fluxipc_json_kv_int (&j, "status", rc);
+    fluxipc_json_kv_str  (&j, "error", rc == 0 ? NULL : strerror(-rc));
+    fluxipc_json_key     (&j, "data");          /* value appended below */
+    if (j.failed) return 0;
+    size_t head_len = (size_t)(j.p - head);
+
+    if (!payload || plen == 0) {                /* error / empty: data:null */
+        if (head_len + 5 > cap) return 0;
+        memcpy(buf, head, head_len);
+        memcpy(buf + head_len, "null}", 5);
+        return head_len + 5;
+    }
+
+    if (head_len + plen + 1 > cap) return 0;    /* payload + '}' does not fit */
+    memmove(buf + head_len, payload, plen);
+    memcpy(buf, head, head_len);
+    buf[head_len + plen] = '}';
+    return head_len + plen + 1;
 }
 
 /* ─── Client helpers ──────────────────────────────────────────────────────── */
@@ -257,6 +354,8 @@ static int client_connect(const char *sock_path)
     int fd = socket(AF_UNIX, SOCK_STREAM, 0);
     if (fd < 0) return -errno;
 
+    apply_client_timeouts(fd);
+
     memset(&addr, 0, sizeof(addr));
     addr.sun_family = AF_UNIX;
     memcpy(addr.sun_path, sock_path, slen + 1);
@@ -267,23 +366,27 @@ static int client_connect(const char *sock_path)
     return fd;
 }
 
-int fluxipc_call(const char *sock_path, const char *ipc_path,
-                 int argc, char **argv,
-                 void *out_buf, size_t out_cap, size_t *out_len)
+/** Shared body of fluxipc_call()/fluxipc_call_json(): differs only in op. */
+static int call_buf(const char *sock_path, uint16_t op, const char *ipc_path,
+                    int argc, char **argv,
+                    void *out_buf, size_t out_cap, size_t *out_len)
 {
     int fd = client_connect(sock_path);
     if (fd < 0) return fd;
 
-    int rc = client_send_request(fd, FLUXIPC_OP_CALL, ipc_path, argc, argv);
-    if (rc < 0) { close(fd); return rc; }
+    int rc = client_send_request(fd, op, ipc_path, argc, argv);
+    if (rc < 0) { close(fd); return norm_timeout(rc); }
 
     fluxipc_resp_hdr_t resp;
-    if (recv_all(fd, &resp, sizeof(resp)) < 0) { close(fd); return -EIO; }
+    rc = recv_all(fd, &resp, sizeof(resp));
+    if (rc < 0) { close(fd); return norm_timeout(rc) == rc ? -EIO : -ETIMEDOUT; }
     if (resp.magic != FLUXIPC_PROTO_MAGIC) { close(fd); return -EPROTO; }
+    if (resp.data_len > FLUXIPC_RESP_MAX)  { close(fd); return -EMSGSIZE; }
 
     if (resp.data_len > 0 && out_buf) {
         size_t to_read = resp.data_len < out_cap ? resp.data_len : out_cap;
-        if (recv_all(fd, out_buf, to_read) < 0) { close(fd); return -EIO; }
+        rc = recv_all(fd, out_buf, to_read);
+        if (rc < 0) { close(fd); return -EIO; }
         if (out_len) *out_len = to_read;
         char drain[256];
         size_t rem = resp.data_len - to_read;
@@ -300,6 +403,22 @@ int fluxipc_call(const char *sock_path, const char *ipc_path,
     return resp.status;
 }
 
+int fluxipc_call(const char *sock_path, const char *ipc_path,
+                 int argc, char **argv,
+                 void *out_buf, size_t out_cap, size_t *out_len)
+{
+    return call_buf(sock_path, FLUXIPC_OP_CALL, ipc_path, argc, argv,
+                    out_buf, out_cap, out_len);
+}
+
+int fluxipc_call_json(const char *sock_path, const char *ipc_path,
+                      int argc, char **argv,
+                      void *out_buf, size_t out_cap, size_t *out_len)
+{
+    return call_buf(sock_path, FLUXIPC_OP_CALL_JSON, ipc_path, argc, argv,
+                    out_buf, out_cap, out_len);
+}
+
 int sock_call_alloc(const char *sock_path, uint16_t op, const char *ipc_path,
                     int argc, char **argv, char **out, size_t *out_len)
 {
@@ -310,11 +429,13 @@ int sock_call_alloc(const char *sock_path, uint16_t op, const char *ipc_path,
     if (fd < 0) return fd;
 
     int rc = client_send_request(fd, op, ipc_path, argc, argv);
-    if (rc < 0) { close(fd); return rc; }
+    if (rc < 0) { close(fd); return norm_timeout(rc); }
 
     fluxipc_resp_hdr_t resp;
-    if (recv_all(fd, &resp, sizeof(resp)) < 0) { close(fd); return -EIO; }
+    rc = recv_all(fd, &resp, sizeof(resp));
+    if (rc < 0) { close(fd); return norm_timeout(rc) == rc ? -EIO : -ETIMEDOUT; }
     if (resp.magic != FLUXIPC_PROTO_MAGIC) { close(fd); return -EPROTO; }
+    if (resp.data_len > FLUXIPC_RESP_MAX)  { close(fd); return -EMSGSIZE; }
 
     char *buf = NULL;
     if (resp.data_len > 0) {

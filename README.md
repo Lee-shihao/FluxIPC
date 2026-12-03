@@ -123,12 +123,65 @@ int main(void)
 
 A handler receives:
 
-- `argc` / `argv`: `argv[0]` is the endpoint path, followed by call arguments
+- `argc` / `argv`: `argv[0]` is the endpoint path (a caller-side convention —
+  the CLI and the examples prepend it explicitly; the transport does not),
+  followed by call arguments
 - `out` / `cap`: output buffer (64 KiB in the socket server)
 - `out_len`: number of bytes written
 
 Return `0` on success or a negative errno. A missing endpoint yields
 `-ENOENT`.
+
+#### JSON responses (built-in)
+
+The library ships a small, dependency-free JSON writer so handlers produce
+correct JSON without any third-party code:
+
+```c
+static int info_json(void *d, int argc, char **argv, fluxipc_json_t *j)
+{
+    fluxipc_json_obj_begin(j);
+    fluxipc_json_kv_str(j, "service", "myapp");
+    fluxipc_json_kv_int(j, "pid", (long long)getpid());
+    fluxipc_json_obj_end(j);
+    return 0;    /* begin/finish/overflow handling is the library's job */
+}
+```
+
+One endpoint can serve both forms by registering a JSON twin next to its
+text handler (designated initializers keep `FLUXIPC_METHOD()` untouched;
+rebuild the server as a whole when upgrading headers):
+
+```c
+fluxipc_register_method("/system/info", &FLUXIPC_METHOD2(
+    info_ipc, info_json, "Server info (text + JSON)"));
+```
+
+The form is selected on the wire: the classic call (op 1) is frozen and
+always returns text; `fluxipc_call_json()` sends the additive op 3 and
+invokes the twin.  Every op=3 body is a JSON envelope — success or failure —
+so machine consumers read one structure and never guess the format:
+
+```json
+{"status":0,"error":null,"data":{"service":"myapp","pid":1234}}
+{"status":-2,"error":"No such file or directory","data":null}
+```
+
+`status` mirrors the errno-style return (`data` is the twin's JSON on
+success, `null` on failure, `error` the `strerror` reason).  A twin-less
+endpoint yields `"status":-95` (`-EOPNOTSUPP`); a pre-op3 server closes the
+connection (`-ECONNRESET`), which clients surface as an empty body.  The
+header status stays errno-style for C clients; the envelope is for
+everything else.
+
+#### Interface versioning (path-prefix convention)
+
+Versioning is a naming convention, not a library feature.  Mount endpoints
+under a global prefix such as `/v1/system/info`; an incompatible change
+ships as a `/v2/...` subtree alongside the old one, and clients migrate
+explicitly — automatic version negotiation is deliberately not provided
+(the caller must know which version it speaks).  The path tree and the
+`LIST` manifest already expose version families (`ls /v1`).
 
 ### Registration styles
 
@@ -215,7 +268,10 @@ int rc = fluxipc_call(
 ```
 
 `fluxipc_call()` opens a fresh connection per call, so independent threads can
-call concurrently.
+call concurrently. Blocking reads/writes are bounded by `FLUXIPC_CALL_TIMEOUT_MS`
+(default 5000 ms; a stalled server yields `-ETIMEDOUT`), and a response claiming
+more than 512 KiB is rejected with `-EMSGSIZE`.  `fluxipc_call_json()` requests
+an endpoint's JSON form instead (see *JSON responses* above).
 
 Endpoint discovery:
 
@@ -238,6 +294,7 @@ The `LIST` operation returns a compact text manifest
 fluxipc-cli <server>                          list endpoints
 fluxipc-cli <server> -l, --list               list endpoints
 fluxipc-cli <server> -c, --call <path> [args] call one endpoint
+fluxipc-cli <server> -c --json <path> [args]  call in JSON form (pretty envelope)
 fluxipc-cli <server> -i, --interactive        REPL with tab completion
 ```
 
@@ -302,6 +359,9 @@ tests/
   client-side parallelism trivial.
 - **Bounded resources.** 32 concurrent connections, 512 KiB per-request cap,
   64 KiB handler output, 30 s idle timeout.
+- **Optional access gate.** The socket is world-accessible (0666) by design;
+  set `FLUXIPC_PEER_CHECK=1` in the server environment to accept only
+  same-uid (or root) peers via `SO_PEERCRED`.
 - **No allocation on the hot path.** The server reuses one IPC output buffer;
   connection buffers grow only as required.
 - **Text manifest.** Listing stays dependency-free while remaining easy to

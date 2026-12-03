@@ -1,12 +1,17 @@
 SUMMARY = "FluxIPC namespace-tree Unix-socket IPC library"
 DESCRIPTION = "Embeddable namespace-tree IPC library with host-owned event loop"
-HOMEPAGE = "https://example.com/fluxipc"
+HOMEPAGE = "https://github.com/Lee-shihao/FluxIPC"
 SECTION = "libs"
 
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=29556d878be283d63551e090338bf46a"
 
 SRC_URI = "file://FluxIPC-main.tar.gz"
+# Regenerate the checksum whenever the source tarball is refreshed:
+#   git archive --prefix=FluxIPC-main/ -o FluxIPC-main.tar.gz HEAD
+#   sha256sum FluxIPC-main.tar.gz   →  paste below and uncomment.
+# NOTE: Yocto requires the checksum for reproducible builds; do not ship
+# production images with it disabled.
 # SRC_URI[sha256sum] = "f5fa0c0853647721e097d5c3096026bac25055e098c0a395d22d4cffb463b184"
 S = "${WORKDIR}/FluxIPC-main"
 

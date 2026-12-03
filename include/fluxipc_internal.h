@@ -27,6 +27,7 @@
 #define FLUXIPC_PROTO_MAGIC   0x464C5832UL  /* "FLX2" (bump on protocol change) */
 #define FLUXIPC_OP_CALL       1
 #define FLUXIPC_OP_LIST       2
+#define FLUXIPC_OP_CALL_JSON  3   /* additive: CALL via the leaf's JSON twin */
 
 typedef struct {
     uint32_t magic;
@@ -95,6 +96,7 @@ extern fluxipc_ctx_t *g_ctx;
 /* ─── Unified connection layer (fluxipc_conn.c) ───────────────────────────── */
 #define FLUXIPC_MAX_CONNS   32
 #define FLUXIPC_RBUF_MAX    (512 * 1024)   /* max request bytes per conn */
+#define FLUXIPC_RESP_MAX    (512 * 1024)   /* max response bytes a client accepts */
 #define FLUXIPC_IDLE_TIMEOUT_MS 30000      /* slowloris / idle connection cap */
 
 typedef enum { FLUXIPC_CONN_READING = 0, FLUXIPC_CONN_WRITING } fluxipc_conn_state_t;
@@ -131,6 +133,8 @@ fluxipc_conn_t *fluxipc_ut_conn(int idx);
 int             fluxipc_ut_conn_alloc(int fd);
 void            fluxipc_ut_conn_read(fluxipc_ctx_t *ctx, fluxipc_conn_t *c);
 void            fluxipc_ut_conn_write(fluxipc_conn_t *c);
+/** Test hook: run the FLUXIPC_PEER_CHECK gate on @p fd directly. */
+int             fluxipc_ut_peer_allowed(int fd);
 #endif
 
 /** Request processor for a Unix-socket connection.
@@ -142,6 +146,12 @@ int  sock_conn_process(fluxipc_ctx_t *ctx, fluxipc_conn_t *c);
 int fluxipc_dispatch_ipc(fluxipc_ctx_t *ctx, const char *path,
                          int argc, char **argv,
                          void *out, size_t out_cap, size_t *out_len);
+
+/** Like fluxipc_dispatch_ipc() but routes to the leaf's JSON twin; a leaf
+ *  without one yields -EOPNOTSUPP (endpoint exists but has no JSON form). */
+int fluxipc_dispatch_ipc_json(fluxipc_ctx_t *ctx, const char *path,
+                              int argc, char **argv,
+                              void *out, size_t out_cap, size_t *out_len);
 
 /**
  * Build the text manifest of every leaf at or below @p node.

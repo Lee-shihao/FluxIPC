@@ -133,6 +133,79 @@ static void test_system_info(void)
     CHECK(memmem(out, len, "example_server", 14) != NULL);
 }
 
+/* ── JSON twin dispatch (op=3, envelope) ─────────────────────────────────── */
+
+/* assert lit occurs inside out[0..len) — length taken from sizeof(lit)-1 */
+#define JSON_HAS(out, len, lit) \
+    CHECK(memmem((out), (len), (lit), sizeof(lit) - 1) != NULL)
+
+static void test_json_twin(void)
+{
+    char out[512];
+    size_t len = 0;
+    char *av[] = { (char *)"/system/info" };
+
+    /* /system/info has a JSON twin: envelope with status 0 and the twin
+     * output embedded under "data", followed by variable pid/uid */
+    CHECK_EQ_INT(fluxipc_call_json(g_sock, "/system/info", 1, av,
+                                   out, sizeof(out), &len), 0);
+    JSON_HAS(out, len, "\"status\":0");
+    JSON_HAS(out, len, "\"error\":null");
+    JSON_HAS(out, len, "\"data\":{\"service\":\"example_server\"");
+    JSON_HAS(out, len, "\"pid\":");
+    JSON_HAS(out, len, "\"uid\":");
+
+    /* the classic call still returns the text form */
+    CHECK_EQ_INT(fluxipc_call(g_sock, "/system/info", 1, av,
+                              out, sizeof(out), &len), 0);
+    CHECK(memmem(out, len, "program=example_server", 22) != NULL);
+
+    /* compute endpoints expose the same numbers in JSON */
+    char *add[] = { (char *)"/demo/arithmetic/add", (char *)"7", (char *)"3" };
+    CHECK_EQ_INT(fluxipc_call_json(g_sock, "/demo/arithmetic/add", 3, add,
+                                   out, sizeof(out), &len), 0);
+    JSON_HAS(out, len, "\"data\":{\"a\":7,\"b\":3,\"sum\":10}");
+
+    /* array-valued JSON (argument echo) */
+    char *echo[] = { (char *)"/demo/echo", (char *)"hello", (char *)"world" };
+    CHECK_EQ_INT(fluxipc_call_json(g_sock, "/demo/echo", 3, echo,
+                                   out, sizeof(out), &len), 0);
+    JSON_HAS(out, len, "\"data\":{\"echo\":[\"hello\",\"world\"],\"count\":2}");
+
+    /* float readout */
+    char *sen[] = { (char *)"/module/sensor/status" };
+    CHECK_EQ_INT(fluxipc_call_json(g_sock, "/module/sensor/status", 1, sen,
+                                   out, sizeof(out), &len), 0);
+    JSON_HAS(out, len, "\"temperature\":21.5");
+
+    /* compile-time endpoint: JSON twin attached via the merge rule */
+    char *comp[] = { (char *)"/system/compiled" };
+    CHECK_EQ_INT(fluxipc_call_json(g_sock, "/system/compiled", 1, comp,
+                                   out, sizeof(out), &len), 0);
+    JSON_HAS(out, len, "\"data\":{\"compiled\":\"FLUXIPC_STATIC\"}");
+
+    /* scalar get/set with validation: bad input becomes -EINVAL in JSON */
+    char *bad[] = { (char *)"/config/log_level", (char *)"99" };
+    CHECK_EQ_INT(fluxipc_call_json(g_sock, "/config/log_level", 2, bad,
+                                   out, sizeof(out), &len), -EINVAL);
+    JSON_HAS(out, len, "\"error\":\"Invalid argument\"");
+    JSON_HAS(out, len, "\"data\":null");
+
+    /* the deliberately text-only demo endpoint: -EOPNOTSUPP envelope */
+    char *plain[] = { (char *)"/demo/plain" };
+    CHECK_EQ_INT(fluxipc_call_json(g_sock, "/demo/plain", 1, plain,
+                                   out, sizeof(out), &len), -EOPNOTSUPP);
+    JSON_HAS(out, len, "\"error\":\"Operation not supported\"");
+    JSON_HAS(out, len, "\"data\":null");
+
+    /* missing endpoint: -ENOENT with the errno reason in the envelope */
+    CHECK_EQ_INT(fluxipc_call_json(g_sock, "/no/such/endpoint", 1, av,
+                                   out, sizeof(out), &len), -ENOENT);
+    JSON_HAS(out, len, "\"error\":\"No such file or directory\"");
+}
+
+#undef JSON_HAS
+
 static void test_arithmetic(void)
 {
     char out[64];
@@ -302,6 +375,7 @@ int main(void)
     }
 
     test_system_info();
+    test_json_twin();
     test_arithmetic();
     test_echo_and_errors();
     test_large_payload();

@@ -118,11 +118,56 @@ int main(void)
 
 处理器参数：
 
-- `argc` / `argv`：`argv[0]` 是端点路径，后面是调用参数
+- `argc` / `argv`：`argv[0]` 是端点路径（这是调用方约定——CLI 与示例会显式
+  把路径放进 `argv[0]`，传输层不自动注入），后面是调用参数
 - `out` / `cap`：输出缓冲区（socket 服务端为 64 KiB）
 - `out_len`：实际写入字节数
 
 成功返回 `0`，失败返回负 errno。端点不存在返回 `-ENOENT`。
+
+#### JSON 返回（库内置）
+
+库自带一个零依赖的 JSON writer，处理器无需任何第三方代码即可产出正确 JSON：
+
+```c
+static int info_json(void *d, int argc, char **argv, fluxipc_json_t *j)
+{
+    fluxipc_json_obj_begin(j);
+    fluxipc_json_kv_str(j, "service", "myapp");
+    fluxipc_json_kv_int(j, "pid", (long long)getpid());
+    fluxipc_json_obj_end(j);
+    return 0;    /* begin/finish/溢出处理均由库负责 */
+}
+```
+
+一个端点可通过注册 JSON 双胞胎同时提供两种形态（指定初始化器保证
+`FLUXIPC_METHOD()` 宏不受影响；升级头文件后服务端需整体重编）：
+
+```c
+fluxipc_register_method("/system/info", &FLUXIPC_METHOD2(
+    info_ipc, info_json, "服务信息（text + JSON）"));
+```
+
+格式由线协议选择：经典调用（op 1）冻结不变、永远返回 text；`fluxipc_call_json()`
+发送增量 op 3 并调用 JSON 双胞胎。op=3 的 body 永远是一个 JSON 信封——成功或
+失败都是——机器消费方只读一种结构，无需猜测格式：
+
+```json
+{"status":0,"error":null,"data":{"service":"myapp","pid":1234}}
+{"status":-2,"error":"No such file or directory","data":null}
+```
+
+`status` 与 errno 风格返回值一致（成功时 `data` 为双胞胎输出的 JSON，失败为
+`null`，`error` 为 `strerror` 原因）。无 JSON 双胞胎的端点返回 `"status":-95`
+（`-EOPNOTSUPP`）；op 3 之前的旧服务器会直接断连（`-ECONNRESET`），客户端表现为
+空 body。header status 保持 errno 风格供 C 客户端判断；信封面向其余消费方。
+
+#### 接口版本管理（路径前缀约定）
+
+版本管理是命名约定，不是库功能。端点挂在全局前缀下（如 `/v1/system/info`）；
+发生不兼容改动时新建 `/v2/...` 子树与旧树共存，客户端显式迁移——刻意不提供
+自动版本协商（调用方必须知道自己说的是哪个版本）。路径树与 `LIST` 清单天然
+能展示版本族（`ls /v1`）。
 
 ### 注册方式
 
@@ -205,7 +250,10 @@ int rc = fluxipc_call(
     "/demo/add", 3, argv, out, sizeof(out), &len);
 ```
 
-`fluxipc_call()` 每次调用打开独立连接，因此多线程可并发调用。
+`fluxipc_call()` 每次调用打开独立连接，因此多线程可并发调用。阻塞读写受
+`FLUXIPC_CALL_TIMEOUT_MS` 约束（默认 5000 毫秒；服务端卡死返回 `-ETIMEDOUT`），
+响应超过 512 KiB 的服务端会被拒绝并返回 `-EMSGSIZE`。`fluxipc_call_json()`
+请求端点的 JSON 形态（见上文"JSON 返回"）。
 
 端点发现：
 
@@ -228,6 +276,7 @@ fluxipc_list_endpoints("myapp", on_leaf, NULL);
 fluxipc-cli <server>                          列出端点
 fluxipc-cli <server> -l, --list               列出端点
 fluxipc-cli <server> -c, --call <path> [args] 调用端点
+fluxipc-cli <server> -c --json <path> [args]  以 JSON 形态调用（美化信封）
 fluxipc-cli <server> -i, --interactive        交互式 shell（Tab 补全）
 ```
 
@@ -289,6 +338,8 @@ tests/
 - **单 poll 线程、多注册线程。** 连接池由一个线程驱动；树由互斥锁保护，因此注册可以发生在任意线程。
 - **每连接一次请求。** 状态机保持简单，客户端并行调用也很自然。
 - **资源有界。** 32 个并发连接、每请求 512 KiB 上限、处理器输出 64 KiB、30 秒空闲超时。
+- **可选访问门禁。** socket 默认全局可连（0666）是刻意设计；在服务端环境设置
+  `FLUXIPC_PEER_CHECK=1` 可通过 `SO_PEERCRED` 只接受同 uid（或 root）的对端。
 - **热路径少分配。** 服务端复用一份 IPC 输出缓冲；连接缓冲按需增长。
 - **文本清单。** 列表接口零依赖，同时易于查看和解析。
 

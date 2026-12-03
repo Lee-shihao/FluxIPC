@@ -6,7 +6,7 @@
 #   - make tools  (mull-14 + cmocka in .tools/)
 #   - clang-14 on PATH
 #
-# The mutation score gate is MUT_SCORE_MIN (default 75).
+# The mutation score gate is MUT_SCORE_MIN (default 70, matching the Makefile).
 #
 # NOTE: every translation unit must be compiled in its own clang invocation.
 # Mull (0.34.x) re-parses each source using the command line recorded via
@@ -18,7 +18,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-SCORE_MIN="${MUT_SCORE_MIN:-75}"
+SCORE_MIN="${MUT_SCORE_MIN:-70}"
 WORKERS="${MUT_WORKERS:-0}"
 BUILD="$ROOT/build/mull"
 OUT="$ROOT/build/mutation"
@@ -52,9 +52,10 @@ MLIBS="-lrt -lpthread -lreadline \
 export ASAN_OPTIONS="detect_leaks=0:abort_on_error=1:exitcode=99"
 
 LIB_SRCS=(src/fluxipc_core.c src/fluxipc_tree.c src/fluxipc_sock.c \
-          src/fluxipc_conn.c)
+          src/fluxipc_conn.c src/fluxipc_json.c)
 UNIT_SRCS=(tests/unit/ut_main.c tests/unit/ut_common.c \
            tests/unit/test_protocol.c tests/unit/test_tree.c tests/unit/test_core.c \
+           tests/unit/test_json.c \
            tests/unit/test_sock.c tests/unit/test_conn.c \
            tests/unit/test_interactive.c tests/unit/test_cli.c)
 
